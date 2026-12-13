@@ -20,10 +20,10 @@ export function TopBar({ filtered, viewMode, onViewModeChange }: TopBarProps) {
   return (
     <header className="topbar">
       <div className="brand-block">
-        <span className="brand-kicker">RAM · PIDDAR 2026→2027</span>
+        <span className="brand-kicker">RAM · PIDDAR 2016–2027</span>
         <h1 className="brand-title">Atlas dos Projetos Adiados</h1>
         <span className="brand-subtitle">
-          Cartografia da derrapagem temporal, execução zero e reprogramações plurianuais
+          Série histórica 2016–2027 · Derrapagem temporal, execução zero e reprogramações plurianuais
         </span>
       </div>
 

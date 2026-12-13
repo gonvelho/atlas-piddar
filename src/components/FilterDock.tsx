@@ -14,8 +14,10 @@ interface FilterDockProps {
 const PRESETS: { id: FilterPreset; label: string; tone?: string; countKey: keyof PiddarDataset['meta'] }[] = [
   { id: 'adiados_ou_zero', label: 'Adiados ou 0 €', tone: '', countKey: 'totalAdiadosOuZero' },
   { id: 'criticos', label: 'Críticos (Prazo + 0 €)', tone: '', countKey: 'totalCriticos' },
+  { id: 'nunca_executadas', label: 'Nunca Exec. (≤2023)', tone: '', countKey: 'totalNuncaExecutadas' },
+  { id: 'cronicos', label: 'Crónicos <10% (≤2022)', tone: 'amber', countKey: 'totalCronicos' },
   { id: 'prazo_adiado', label: 'Prazo Adiado', tone: 'amber', countKey: 'totalPrazoAdiado' },
-  { id: 'execucao_zero', label: 'Execução Zero', tone: 'indigo', countKey: 'totalExecucaoZero' },
+  { id: 'execucao_zero', label: 'Execução Zero 2026', tone: 'indigo', countKey: 'totalExecucaoZero' },
   { id: 'reprogramados', label: 'Com Portaria Reprog.', tone: 'sky', countKey: 'totalComReprogramacao' },
   { id: 'todos', label: 'Todos os Comuns', tone: 'sky', countKey: 'totalComuns' },
 ];

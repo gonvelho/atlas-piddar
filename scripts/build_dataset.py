@@ -2,18 +2,24 @@
 Build the unified PIDDAR dataset for Atlas PIDDAR from:
   1. PIDDAR_RAM_2026_Execucao_vs_Previsto.xlsx
   2. programacao_piddar.xlsx
+  3. PIDDAR_2027_Mapa_III.pdf (funding breakdown)
+  4. Mapas_III/ (official 2016–2027 historical series)
 
 Writes atlas-piddar/src/data/piddar_data.json
 """
 import hashlib
 import json
+import logging
 import math
 import re
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import openpyxl
 from pypdf import PdfReader
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_PATH = Path(__file__).resolve().parent.parent / "src" / "data" / "piddar_data.json"
@@ -21,6 +27,49 @@ OUT_PATH = Path(__file__).resolve().parent.parent / "src" / "data" / "piddar_dat
 EXCEL_EXEC = ROOT / "PIDDAR_RAM_2026_Execucao_vs_Previsto.xlsx"
 EXCEL_PROG = ROOT / "programacao_piddar.xlsx"
 PDF_MAPA_III = ROOT / "PIDDAR_2027_Mapa_III.pdf"
+MAPAS_III_DIR = ROOT / "Mapas_III"
+
+HIST_FILES = {
+    2016: "PIDDAR_2016_Aprovado_Mapa_VI.pdf",
+    2017: "PIDDAR_2017_Aprovado_Mapa_VI.pdf",
+    2018: "PIDDAR_2018_Proposta_Alteracao_Mapa_VI.pdf",
+    2019: "PIDDAR_2019_Aprovado_Mapa_VI.pdf",
+    2020: "PIDDAR_2020_Aprovado_Mapa_VI.pdf",
+    2021: "PIDDAR_2021_Aprovado_Mapa_III.pdf",
+    2022: "PIDDAR_2022_Proposta_Mapa_III.pdf",
+    2023: "PIDDAR_2023_Proposta_Mapa_III.pdf",
+    2024: "PIDDAR_2024_Proposta_Mapa_III.pdf",
+    2025: "PIDDAR_2025_Proposta_XVI_Governo_Mapa_III.pdf",
+    2026: "PIDDAR_2026_Proposta_Mapa_III.pdf",
+    2027: "PIDDAR_2027_Proposta_Mapa_III.pdf",
+}
+
+# Projects inscribed as "Novos Projetos 2027" that are documented rebrandings /
+# re-codings of earlier PIDDAR projects that disappeared without execution.
+REBRANDED_PROJECTS = [
+    {
+        "code": "54028",
+        "predecessorCode": "52257",
+        "predecessorTitle": "REABILITAÇÃO PÓLO DE OVINICULTURA DA EZM EM SANTANA",
+        "predecessorYears": "2020–2024",
+        "predecessorLastPag": 0.0,  # Verified 0 € in PIDDAR_Rel_Exec_2024.pdf p. 51 & p. 277
+        "gapYears": [2025, 2026],
+        "geo": {
+            "scope": "local",
+            "concelho": "Santana",
+            "ilha": "Madeira",
+            "lon": -16.883,
+            "lat": 32.805,
+        },
+        "note": (
+            "Rebatizado e recodificado no PIDDAR 2027 como 'A Quinta' (4,06 M€, 100% Financiamento Nacional). "
+            "Na Proposta do PIDDAR 2027 (p. 31) é descrito como a requalificação do Polo de Ovinicultura da Madeira — "
+            "o mesmo equipamento que esteve inscrito de 2020 a 2024 sob o código 52257 "
+            "(Reabilitação Pólo de Ovinicultura da EZM em Santana, até 2,40 M€) com 0 € de execução em todos os 5 anos, "
+            "tendo desaparecido dos PIDDAR 2025 e 2026."
+        ),
+    },
+]
 
 # Centroids of the 11 municipalities of RAM (WGS84 lon, lat)
 CONCELHO_CENTERS = {
@@ -386,9 +435,216 @@ def build_funding_obj(raw_entry, titulo: str, medida: str):
     }
 
 
+_HIST_NUM_RE = re.compile(r"-?\d{1,3}(?: \d{3})*|-?\d+")
+_HIST_NUM_FULL_RE = re.compile(r"^-?\d{1,3}(?: \d{3})*$|^-?\d+$")
+_HIST_TOTAL_RE = re.compile(r"TOTAL DO PROJEC?TO\s+(\d{5})(.*)$")
+_HIST_HDR_RE = re.compile(r"^\s*(\d{5})\s*-\s*(.+)$")
+_HIST_PER_RE = re.compile(r"(\d{4})\s*-\s*(\d{4})")
+
+
+def _parse_hist_pdf_worker(args):
+    year, path_str = args
+    logging.getLogger("pypdf").setLevel(logging.ERROR)
+    reader = PdfReader(path_str)
+    projects = {}
+    headers_seen = {}
+
+    if year == 2025:
+        # 2025 XVI Governo PDF stores landscape rows rotated inside portrait MediaBox
+        for page in reader.pages:
+            items = []
+
+            def visitor(text, cm, tm, font_dict, font_size):
+                if text and text.strip():
+                    items.append((float(tm[4]), float(tm[5]), text.strip()))
+
+            try:
+                page.extract_text(visitor_text=visitor)
+            except Exception:
+                continue
+            if not items:
+                continue
+            for x, y, txt in items:
+                mt = _HIST_TOTAL_RE.search(txt)
+                if mt:
+                    code = mt.group(1)
+                    row_nums = sorted(
+                        [
+                            (ny, int(nt.replace(" ", "")))
+                            for nx, ny, nt in items
+                            if abs(nx - x) <= 4.0 and ny > 350 and _HIST_NUM_FULL_RE.match(nt)
+                        ],
+                        key=lambda t: t[0],
+                    )
+                    nums = [v for _, v in row_nums]
+                    if len(nums) >= 7:
+                        projects[code] = {
+                            "exec_ant": nums[0],
+                            "pag_prev": nums[1],
+                            "prev_y": nums[2],
+                            "total": nums[6],
+                        }
+                else:
+                    mc = re.match(r"^(\d{5})\s*-\s*(.+)$", txt)
+                    if mc:
+                        code = mc.group(1)
+                        pers = [nt for nx, ny, nt in items if abs(nx - x) <= 4.0 and _HIST_PER_RE.search(nt)]
+                        if pers:
+                            mp = _HIST_PER_RE.search(pers[0])
+                            headers_seen[code] = {"ini": int(mp.group(1)), "fim": int(mp.group(2))}
+        for c, d in projects.items():
+            if c in headers_seen:
+                d.update(headers_seen[c])
+        return year, projects
+
+    for page in reader.pages:
+        try:
+            txt = page.extract_text(extraction_mode="layout")
+        except Exception:
+            continue
+        if not txt or ("TOTAL DO PROJ" not in txt and " - " not in txt):
+            continue
+        for line in txt.splitlines():
+            m_hdr = _HIST_HDR_RE.match(line)
+            if m_hdr and not line.strip().startswith("TOTAL"):
+                mp = _HIST_PER_RE.search(m_hdr.group(2))
+                if mp:
+                    headers_seen[m_hdr.group(1)] = {
+                        "ini": int(mp.group(1)),
+                        "fim": int(mp.group(2)),
+                    }
+            m_tot = _HIST_TOTAL_RE.search(line)
+            if m_tot:
+                code = m_tot.group(1)
+                nums = [int(x.replace(" ", "")) for x in _HIST_NUM_RE.findall(m_tot.group(2))]
+                if len(nums) >= 7:
+                    rec = {
+                        "exec_ant": nums[0],
+                        "pag_prev": nums[1],
+                        "prev_y": nums[2],
+                        "total": nums[6],
+                    }
+                    if code in headers_seen:
+                        rec.update(headers_seen[code])
+                    projects[code] = rec
+    return year, projects
+
+
+def load_historical_series():
+    tasks = []
+    for y, fname in sorted(HIST_FILES.items()):
+        p = MAPAS_III_DIR / fname
+        if p.exists():
+            tasks.append((y, str(p)))
+    series = {}
+    with ProcessPoolExecutor(max_workers=6) as ex:
+        for y, projs in ex.map(_parse_hist_pdf_worker, tasks):
+            series[y] = projs
+            print(f"  Historical Mapa III/VI {y}: {len(projs)} projects")
+    return series
+
+
+def build_history_obj(
+    code: str,
+    series: dict,
+    fallback_start: int,
+    fallback_end27: int,
+    fallback_prev26: float,
+    fallback_exec26: float,
+    fallback_prog27: float,
+    predecessor_code: str | None = None,
+    predecessor_last_pag: float | None = None,
+):
+    hist_years = sorted(series.keys())
+    # Map each present year to the code that held it (predecessor or current)
+    year_code_pairs = []
+    for y in hist_years:
+        if code in series[y]:
+            year_code_pairs.append((y, code))
+        elif predecessor_code and predecessor_code in series[y]:
+            year_code_pairs.append((y, predecessor_code))
+
+    if not year_code_pairs:
+        return {
+            "firstYear": fallback_start,
+            "yearsInPiddar": 2,
+            "firstEndYear": fallback_end27,
+            "cumulativeDelay": 0,
+            "fimProgression": [fallback_end27],
+            "sumPrevisto1626": round(fallback_prev26, 2),
+            "execAcumulada": round(fallback_exec26, 2),
+            "totalPiddar2027": round(fallback_prog27, 2),
+            "taxaExecGlobal": 0.0,
+            "isNeverExecuted": False,
+            "isChronicallyStalled": False,
+            "timeline": [],
+        }
+
+    first_y = year_code_pairs[0][0]
+    fim_prog = []
+    timeline = []
+    sum_prev_16_26 = 0.0
+    last_pred_year = max((y for y, c in year_code_pairs if predecessor_code and c == predecessor_code), default=None)
+
+    for y, c in year_code_pairs:
+        rec = series[y][c]
+        fim = rec.get("fim")
+        if fim is not None and (not fim_prog or fim_prog[-1] != fim):
+            fim_prog.append(fim)
+        prev_y = float(rec.get("prev_y", 0))
+        if y <= 2026:
+            sum_prev_16_26 += prev_y
+        # Actual payments in year y come from year (y+1)'s pag_prev column
+        pag_y = None
+        if (y + 1) in series and c in series[y + 1]:
+            pag_y = float(series[y + 1][c].get("pag_prev", 0))
+        elif predecessor_code and c == predecessor_code and y == last_pred_year and predecessor_last_pag is not None:
+            pag_y = float(predecessor_last_pag)
+        pt = {
+            "year": y,
+            "previsto": round(prev_y, 2),
+            "pagamentos": round(pag_y, 2) if pag_y is not None else None,
+            "fim": fim,
+            "total": round(float(rec.get("total", 0)), 2),
+        }
+        if predecessor_code:
+            pt["code"] = c
+        timeline.append(pt)
+
+    d27 = series.get(2027, {}).get(code, {})
+    exec_ant_27 = float(d27.get("exec_ant", 0))
+    pag_26 = float(d27.get("pag_prev", fallback_exec26))
+    exec_acum = round(exec_ant_27 + pag_26, 2)
+    total_27 = round(float(d27.get("total", fallback_prog27)), 2)
+    taxa_global = round((exec_acum / total_27 * 100.0), 1) if total_27 > 0 else 0.0
+
+    first_fim = fim_prog[0] if fim_prog else fallback_end27
+    last_fim = d27.get("fim") or fallback_end27
+    cum_delay = max(0, last_fim - first_fim)
+
+    is_never_exec = (exec_acum == 0.0) and (first_y <= 2023)
+    is_chronic = (first_y <= 2022) and (taxa_global < 10.0) and (total_27 >= 500_000.0)
+
+    return {
+        "firstYear": first_y,
+        "yearsInPiddar": len(year_code_pairs),
+        "firstEndYear": first_fim,
+        "cumulativeDelay": cum_delay,
+        "fimProgression": fim_prog,
+        "sumPrevisto1626": round(sum_prev_16_26, 2),
+        "execAcumulada": exec_acum,
+        "totalPiddar2027": total_27,
+        "taxaExecGlobal": taxa_global,
+        "isNeverExecuted": is_never_exec,
+        "isChronicallyStalled": is_chronic,
+        "timeline": timeline,
+    }
+
+
 def main():
     plurianual_by_code, vigentes_by_code, reprog_by_code = load_programacao()
     funding_by_code = extract_funding_from_mapa_iii()
+    historical_series = load_historical_series()
 
     wb = openpyxl.load_workbook(EXCEL_EXEC, read_only=True, data_only=True)
     ws = wb["Projetos Comuns (579)"]
@@ -452,6 +708,15 @@ def main():
         has_reprog = len(reprog_list) > 0
         pluri = plurianual_by_code.get(code)
         funding = build_funding_obj(funding_by_code.get(code), titulo, medida)
+        history = build_history_obj(
+            code,
+            historical_series,
+            start26 or start27 or 2026,
+            end27 or 2027,
+            previsto26,
+            executado26,
+            programado27,
+        )
 
         projects.append({
             "code": code,
@@ -484,22 +749,139 @@ def main():
             "funding": funding,
             "plurianual": pluri,
             "portarias": portarias,
+            "history": history,
         })
 
-    # Sanity assertions against verified counts
+    # Sanity assertions against verified counts for Projetos Comuns (579)
     assert len(projects) == 579, f"Expected 579 projects, got {len(projects)}"
+    assert sum(1 for p in projects if p["isDelayed"]) == 395, "Expected 395 delayed comuns"
+    assert sum(1 for p in projects if p["isZeroExec"]) == 288, "Expected 288 zero exec comuns"
+    assert sum(1 for p in projects if p["isCritical"]) == 202, "Expected 202 critical comuns"
+    assert sum(1 for p in projects if p["isDelayed"] or p["isZeroExec"]) == 481, "Expected 481 union comuns"
+
+    # Append documented rebranded / re-coded projects from "Novos Projetos 2027 (132)"
+    if REBRANDED_PROJECTS:
+        wb_new = openpyxl.load_workbook(EXCEL_EXEC, read_only=True, data_only=True)
+        ws_new = wb_new["Novos Projetos 2027 (132)"]
+        new_rows_by_code = {}
+        for r in list(ws_new.iter_rows(values_only=True))[4:]:
+            if r and r[0]:
+                new_rows_by_code[str(r[0]).strip()] = r
+        wb_new.close()
+
+        existing_codes = {p["code"] for p in projects}
+        for spec in REBRANDED_PROJECTS:
+            code = spec["code"]
+            if code in existing_codes:
+                continue
+            r = new_rows_by_code.get(code)
+            if not r:
+                print(f"WARNING: Rebranded project {code} not found in Novos Projetos 2027 (132)")
+                continue
+
+            dept_raw = str(r[1] or "").strip()
+            dept_short, dept_name = DEPT_SHORT.get(dept_raw, (dept_raw, dept_raw))
+            programa = str(r[2] or "").strip()
+            medida = str(r[3] or "").strip()
+            titulo = str(r[4] or "").strip()
+            entidade = str(r[5] or "").strip()
+            p27_str = str(r[6] or "").strip()
+            start27, end27 = parse_period(p27_str)
+            executado26 = safe_float(r[7])
+            programado27 = safe_float(r[8])
+
+            pred_code = spec["predecessorCode"]
+            history = build_history_obj(
+                code,
+                historical_series,
+                start27 or 2026,
+                end27 or 2027,
+                0.0,
+                executado26,
+                programado27,
+                predecessor_code=pred_code,
+                predecessor_last_pag=spec.get("predecessorLastPag"),
+            )
+
+            # Compare last scheduled end of predecessor against new 2027 end
+            pred_fims = [
+                pt["fim"]
+                for pt in history["timeline"]
+                if pt.get("code") == pred_code and pt.get("fim") is not None
+            ]
+            last_pred_fim = pred_fims[-1] if pred_fims else (end27 or 2027)
+            delay_years = max(0, (end27 or 2027) - last_pred_fim)
+            is_delayed = delay_years > 0
+            is_zero = executado26 == 0.0
+            is_critical = is_delayed and is_zero
+            severity = (
+                "critical" if is_critical
+                else "severe_delay" if delay_years >= 3
+                else "delayed" if delay_years > 0
+                else "zero_exec" if is_zero
+                else "normal"
+            )
+
+            reprog_list = reprog_by_code.get(code, []) + reprog_by_code.get(pred_code, [])
+            vig_list = vigentes_by_code.get(code, []) + vigentes_by_code.get(pred_code, [])
+            seen_diplomas = set()
+            portarias = []
+            for item in sorted(reprog_list + vig_list, key=lambda x: x["data"] or ""):
+                key = (item["diploma"], item["estado"])
+                if key not in seen_diplomas:
+                    seen_diplomas.add(key)
+                    portarias.append(item)
+
+            projects.append({
+                "code": code,
+                "deptRaw": dept_raw,
+                "deptShort": dept_short,
+                "deptName": dept_name,
+                "programa": programa,
+                "medida": medida,
+                "titulo": titulo,
+                "entidade": entidade,
+                "periodo2026": f"{history['firstYear']}–{last_pred_fim} (cód. {pred_code})",
+                "periodo2027": p27_str,
+                "startYear": history["firstYear"],
+                "end2026": last_pred_fim,
+                "end2027": end27 or 2027,
+                "delayYears": delay_years,
+                "previsto2026": 0.0,
+                "executado2026": executado26,
+                "porExecutar2026": 0.0,
+                "taxaExecucao2026": 0.0,
+                "programado2027": programado27,
+                "var2027vs2026": programado27,
+                "isDelayed": is_delayed,
+                "isZeroExec": is_zero,
+                "isCritical": is_critical,
+                "hasReprogramacao": len(reprog_list) > 0,
+                "reprogCount": len(reprog_list),
+                "severity": severity,
+                "geo": spec["geo"],
+                "funding": build_funding_obj(funding_by_code.get(code), titulo, medida),
+                "plurianual": plurianual_by_code.get(code) or plurianual_by_code.get(pred_code),
+                "portarias": portarias,
+                "history": history,
+                "rebrand": {
+                    "predecessorCode": pred_code,
+                    "predecessorTitle": spec["predecessorTitle"],
+                    "predecessorYears": spec["predecessorYears"],
+                    "gapYears": spec["gapYears"],
+                    "note": spec["note"],
+                },
+            })
+            print(f"  Added rebranded project {code} ({titulo}) <- predecessor {pred_code}")
+
     delayed_cnt = sum(1 for p in projects if p["isDelayed"])
     zero_cnt = sum(1 for p in projects if p["isZeroExec"])
     critical_cnt = sum(1 for p in projects if p["isCritical"])
     union_cnt = sum(1 for p in projects if p["isDelayed"] or p["isZeroExec"])
     reprog_cnt = sum(1 for p in projects if p["hasReprogramacao"])
+    rebrand_cnt = sum(1 for p in projects if p.get("rebrand"))
     local_cnt = sum(1 for p in projects if p["geo"]["scope"] == "local")
     local_union_cnt = sum(1 for p in projects if p["geo"]["scope"] == "local" and (p["isDelayed"] or p["isZeroExec"]))
-
-    assert delayed_cnt == 395, f"Expected 395 delayed, got {delayed_cnt}"
-    assert zero_cnt == 288, f"Expected 288 zero exec, got {zero_cnt}"
-    assert critical_cnt == 202, f"Expected 202 critical, got {critical_cnt}"
-    assert union_cnt == 481, f"Expected 481 union, got {union_cnt}"
 
     # Reconcile funding 2027 totals against Excel Programado 2027
     matched_funding = sum(1 for p in projects if p["code"] in funding_by_code)
@@ -519,15 +901,21 @@ def main():
 
     concelho_counts = Counter(p["geo"]["concelho"] for p in projects if p["isDelayed"] or p["isZeroExec"])
 
+    never_exec_cnt = sum(1 for p in projects if p["history"]["isNeverExecuted"])
+    chronic_cnt = sum(1 for p in projects if p["history"]["isChronicallyStalled"])
+
     payload = {
         "meta": {
-            "generatedFrom": [EXCEL_EXEC.name, EXCEL_PROG.name],
+            "generatedFrom": [EXCEL_EXEC.name, EXCEL_PROG.name, "Mapas_III (2016–2027)"],
             "totalComuns": len(projects),
             "totalAdiadosOuZero": union_cnt,
             "totalPrazoAdiado": delayed_cnt,
             "totalExecucaoZero": zero_cnt,
             "totalCriticos": critical_cnt,
             "totalComReprogramacao": reprog_cnt,
+            "totalRebatizados": rebrand_cnt,
+            "totalNuncaExecutadas": never_exec_cnt,
+            "totalCronicos": chronic_cnt,
             "totalLocalizados": local_cnt,
             "totalLocalizadosAdiados": local_union_cnt,
         },

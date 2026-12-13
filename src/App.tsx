@@ -42,6 +42,8 @@ export function App() {
     return dataset.projects.filter((p) => {
       if (filters.preset === 'adiados_ou_zero' && !(p.isDelayed || p.isZeroExec)) return false;
       if (filters.preset === 'criticos' && !p.isCritical) return false;
+      if (filters.preset === 'nunca_executadas' && !p.history?.isNeverExecuted) return false;
+      if (filters.preset === 'cronicos' && !p.history?.isChronicallyStalled) return false;
       if (filters.preset === 'prazo_adiado' && !p.isDelayed) return false;
       if (filters.preset === 'execucao_zero' && !p.isZeroExec) return false;
       if (filters.preset === 'reprogramados' && !p.hasReprogramacao) return false;
@@ -55,7 +57,7 @@ export function App() {
       if (filters.minDelay > 0 && p.delayYears < filters.minDelay) return false;
 
       if (q) {
-        const hay = `${p.code} ${p.titulo} ${p.entidade} ${p.deptShort} ${p.geo.concelho} ${p.programa}`.toLowerCase();
+        const hay = `${p.code} ${p.titulo} ${p.entidade} ${p.deptShort} ${p.geo.concelho} ${p.programa} ${p.rebrand?.predecessorCode ?? ''} ${p.rebrand?.predecessorTitle ?? ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;

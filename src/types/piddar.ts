@@ -8,6 +8,8 @@ export type SeverityTier =
 export type FilterPreset =
   | 'adiados_ou_zero'
   | 'criticos'
+  | 'nunca_executadas'
+  | 'cronicos'
   | 'prazo_adiado'
   | 'execucao_zero'
   | 'reprogramados'
@@ -78,6 +80,38 @@ export interface PortariaEntry {
   years: PlurianualYears;
 }
 
+export interface HistoryYearPoint {
+  year: number;
+  previsto: number;
+  pagamentos: number | null;
+  fim: number | null;
+  total: number;
+  code?: string;
+}
+
+export interface ProjectRebrand {
+  predecessorCode: string;
+  predecessorTitle: string;
+  predecessorYears: string;
+  gapYears: number[];
+  note: string;
+}
+
+export interface ProjectHistory {
+  firstYear: number;
+  yearsInPiddar: number;
+  firstEndYear: number;
+  cumulativeDelay: number;
+  fimProgression: number[];
+  sumPrevisto1626: number;
+  execAcumulada: number;
+  totalPiddar2027: number;
+  taxaExecGlobal: number;
+  isNeverExecuted: boolean;
+  isChronicallyStalled: boolean;
+  timeline: HistoryYearPoint[];
+}
+
 export interface PiddarProject {
   code: string;
   deptRaw: string;
@@ -109,6 +143,8 @@ export interface PiddarProject {
   funding: ProjectFunding;
   plurianual: ProjectPlurianual | null;
   portarias: PortariaEntry[];
+  history: ProjectHistory;
+  rebrand?: ProjectRebrand | null;
 }
 
 export interface DepartmentMeta {
@@ -126,6 +162,9 @@ export interface PiddarDataset {
     totalExecucaoZero: number;
     totalCriticos: number;
     totalComReprogramacao: number;
+    totalRebatizados?: number;
+    totalNuncaExecutadas: number;
+    totalCronicos: number;
     totalLocalizados: number;
     totalLocalizadosAdiados: number;
   };
