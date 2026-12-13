@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
-import type { DepartmentMeta, FilterPreset, FilterState, PiddarDataset } from '../types/piddar';
+import type { DepartmentMeta, FilterPreset, FilterState, FundingFilter, PiddarDataset } from '../types/piddar';
 
 interface FilterDockProps {
   meta: PiddarDataset['meta'];
@@ -33,6 +33,7 @@ export function FilterDock({
   const activeAdvancedCount =
     (filters.dept !== 'ALL' ? 1 : 0) +
     (filters.concelho !== 'ALL' ? 1 : 0) +
+    (filters.funding !== 'ALL' ? 1 : 0) +
     (filters.minDelay > 0 ? 1 : 0) +
     (filters.search.trim() !== '' ? 1 : 0);
 
@@ -95,6 +96,19 @@ export function FilterDock({
               {c}
             </option>
           ))}
+        </select>
+
+        <select
+          className="select-dark"
+          aria-label="Filtrar por Fonte de Financiamento"
+          value={filters.funding}
+          onChange={(e) => onChange({ ...filters, funding: e.target.value as FundingFilter })}
+        >
+          <option value="ALL">Todas as Fontes de Financ.</option>
+          <option value="comunitario">Com Financiamento Comunitário (UE)</option>
+          <option value="nacional">Com Financiamento Nacional (OE)</option>
+          <option value="regional">Com Financiamento Regional (RAM)</option>
+          <option value="prr">PRR (Identificação Explícita)</option>
         </select>
 
         <select

@@ -3,7 +3,7 @@ import * as d3 from 'd3';
 import { ChevronDown, ChevronUp, Globe2, Info, Maximize2, Minus, Plus } from 'lucide-react';
 import madeiraGeoRaw from '../data/madeira_geo.json';
 import type { PiddarProject } from '../types/piddar';
-import { formatEurCompact, SEVERITY_META, titleCasePt } from '../utils/format';
+import { formatEurCompact, formatFundingSummary, SEVERITY_META, titleCasePt } from '../utils/format';
 
 interface MadeiraAtlasMapProps {
   projects: PiddarProject[];
@@ -686,6 +686,12 @@ export function MadeiraAtlasMap({
             <div>
               <div className="tooltip-kv-label">Programado 2027</div>
               <div className="tooltip-kv-val">{formatEurCompact(hoveredProject.project.programado2027)}</div>
+            </div>
+            <div style={{ gridColumn: '1 / -1', paddingTop: 4, borderTop: '1px solid var(--border-subtle)' }}>
+              <div className="tooltip-kv-label">Financiamento Previsto</div>
+              <div className="tooltip-kv-val" style={{ color: '#38bdf8', fontSize: 10.5 }}>
+                {formatFundingSummary(hoveredProject.project.funding)}
+              </div>
             </div>
           </div>
         </div>

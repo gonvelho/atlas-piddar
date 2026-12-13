@@ -27,6 +27,7 @@ const INITIAL_FILTERS: FilterState = {
   preset: 'adiados_ou_zero',
   dept: 'ALL',
   concelho: 'ALL',
+  funding: 'ALL',
   minDelay: 0,
   search: '',
 };
@@ -47,6 +48,10 @@ export function App() {
 
       if (filters.dept !== 'ALL' && p.deptRaw !== filters.dept) return false;
       if (filters.concelho !== 'ALL' && p.geo.concelho !== filters.concelho) return false;
+      if (filters.funding === 'comunitario' && !p.funding.hasComunitario) return false;
+      if (filters.funding === 'nacional' && !p.funding.hasNacional) return false;
+      if (filters.funding === 'regional' && !p.funding.hasRegional) return false;
+      if (filters.funding === 'prr' && !p.funding.isPrr) return false;
       if (filters.minDelay > 0 && p.delayYears < filters.minDelay) return false;
 
       if (q) {

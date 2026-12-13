@@ -1,4 +1,4 @@
-import type { SeverityTier } from '../types/piddar';
+import type { FundingSourceKey, ProjectFunding, SeverityTier } from '../types/piddar';
 
 export function formatEurCompact(val: number): string {
   const abs = Math.abs(val);
@@ -67,6 +67,41 @@ export const SEVERITY_META: Record<
     bg: 'rgba(52, 211, 153, 0.14)',
   },
 };
+
+export const FUNDING_META: Record<
+  FundingSourceKey,
+  { label: string; shortLabel: string; color: string; bg: string }
+> = {
+  comunitario: {
+    label: 'Financiamento Comunitário (UE)',
+    shortLabel: 'Comunitário (UE)',
+    color: '#38bdf8',
+    bg: 'rgba(56, 189, 248, 0.16)',
+  },
+  nacional: {
+    label: 'Financiamento Nacional (OE)',
+    shortLabel: 'Nacional',
+    color: '#a78bfa',
+    bg: 'rgba(167, 139, 250, 0.16)',
+  },
+  regional: {
+    label: 'Financiamento Regional (RAM)',
+    shortLabel: 'Regional (RAM)',
+    color: '#fbbf24',
+    bg: 'rgba(251, 191, 36, 0.16)',
+  },
+};
+
+export function formatFundingSummary(funding: ProjectFunding): string {
+  const src = funding.y2027.total > 0 ? funding.y2027 : funding.totalPiddar;
+  if (src.total <= 0) return 'Sem dotação prevista';
+  const parts: string[] = [];
+  if (src.comunitario > 0) parts.push(`${Math.round((src.comunitario / src.total) * 100)}% UE`);
+  if (src.nacional > 0) parts.push(`${Math.round((src.nacional / src.total) * 100)}% Nac.`);
+  if (src.regional > 0) parts.push(`${Math.round((src.regional / src.total) * 100)}% RAM`);
+  const base = parts.join(' · ');
+  return funding.isPrr ? `${base} (PRR)` : base;
+}
 
 export function titleCasePt(text: string): string {
   if (!text) return '';

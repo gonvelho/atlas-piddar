@@ -1,6 +1,14 @@
-import { AlertTriangle, CalendarClock, FileText, MapPin, X } from 'lucide-react';
-import type { PiddarProject } from '../types/piddar';
-import { formatEurCompact, formatEurFull, formatPct, SEVERITY_META, titleCasePt } from '../utils/format';
+import { useState } from 'react';
+import { AlertTriangle, CalendarClock, FileText, Landmark, MapPin, X } from 'lucide-react';
+import type { FundingSourceKey, PiddarProject } from '../types/piddar';
+import {
+  formatEurCompact,
+  formatEurFull,
+  formatPct,
+  FUNDING_META,
+  SEVERITY_META,
+  titleCasePt,
+} from '../utils/format';
 
 interface ProjectXRayDrawerProps {
   project: PiddarProject | null;
@@ -8,12 +16,22 @@ interface ProjectXRayDrawerProps {
 }
 
 const PLURI_KEYS = ['2024', '2025', '2026', '2027', '2028', '2029', '2030', '>2030'] as const;
+const FUNDING_KEYS: FundingSourceKey[] = ['comunitario', 'nacional', 'regional'];
 
 export function ProjectXRayDrawer({ project, onClose }: ProjectXRayDrawerProps) {
+  const [fundingScope, setFundingScope] = useState<'y2027' | 'totalPiddar'>('y2027');
+
   if (!project) return null;
 
   const sev = SEVERITY_META[project.severity];
   const execPct = Math.min(100, Math.max(0, project.taxaExecucao2026));
+  const activeFunding =
+    fundingScope === 'y2027' && project.funding.y2027.total > 0
+      ? project.funding.y2027
+      : fundingScope === 'y2027'
+        ? project.funding.y2027
+        : project.funding.totalPiddar;
+  const primaryFundingMeta = FUNDING_META[project.funding.primarySource];
 
   // Plurianual bar chart scale
   const pluriValues = project.plurianual
@@ -74,6 +92,29 @@ export function ProjectXRayDrawer({ project, onClose }: ProjectXRayDrawerProps) 
               <MapPin size={12} />
               {project.geo.concelho}
             </span>
+            <span
+              className="status-badge"
+              style={{
+                background: primaryFundingMeta.bg,
+                color: primaryFundingMeta.color,
+                border: `1px solid ${primaryFundingMeta.color}55`,
+              }}
+            >
+              <Landmark size={12} />
+              {primaryFundingMeta.shortLabel}
+            </span>
+            {project.funding.isPrr && (
+              <span
+                className="status-badge"
+                style={{
+                  background: 'rgba(16, 185, 129, 0.16)',
+                  color: '#34d399',
+                  border: '1px solid rgba(52, 211, 153, 0.45)',
+                }}
+              >
+                PRR
+              </span>
+            )}
             {project.portarias.length > 0 && (
               <span
                 className="status-badge"
@@ -198,6 +239,122 @@ export function ProjectXRayDrawer({ project, onClose }: ProjectXRayDrawerProps) 
                 </div>
               </div>
             </div>
+          </section>
+
+          {/* 2B. Fontes de Financiamento Previstas (Mapa III 2027) */}
+          <section className="xray-section">
+            <div className="xray-section-title">
+              <span>Fontes de Financiamento (Mapa III)</span>
+              <div style={{ display: 'inline-flex', gap: 4 }}>
+                <button
+                  type="button"
+                  onClick={() => setFundingScope('y2027')}
+                  style={{
+                    border: '1px solid var(--border-medium)',
+                    background: fundingScope === 'y2027' ? 'rgba(251, 191, 36, 0.18)' : 'transparent',
+                    color: fundingScope === 'y2027' ? '#fbbf24' : 'var(--text-muted)',
+                    borderRadius: 5,
+                    padding: '2px 7px',
+                    fontSize: 9.5,
+                    fontFamily: 'var(--font-mono)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  2027
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFundingScope('totalPiddar')}
+                  style={{
+                    border: '1px solid var(--border-medium)',
+                    background: fundingScope === 'totalPiddar' ? 'rgba(56, 189, 248, 0.18)' : 'transparent',
+                    color: fundingScope === 'totalPiddar' ? '#38bdf8' : 'var(--text-muted)',
+                    borderRadius: 5,
+                    padding: '2px 7px',
+                    fontSize: 9.5,
+                    fontFamily: 'var(--font-mono)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Total PIDDAR
+                </button>
+              </div>
+            </div>
+
+            {activeFunding.total > 0 ? (
+              <>
+                <div
+                  style={{
+                    display: 'flex',
+                    height: 11,
+                    borderRadius: 99,
+                    overflow: 'hidden',
+                    background: 'rgba(15, 29, 50, 0.9)',
+                    marginBottom: 12,
+                  }}
+                >
+                  {FUNDING_KEYS.map((k) => {
+                    const val = activeFunding[k];
+                    if (val <= 0) return null;
+                    const pct = (val / activeFunding.total) * 100;
+                    return (
+                      <div
+                        key={k}
+                        style={{
+                          width: `${pct}%`,
+                          background: FUNDING_META[k].color,
+                        }}
+                        title={`${FUNDING_META[k].label}: ${formatEurFull(val)} (${formatPct(pct)})`}
+                      />
+                    );
+                  })}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  {FUNDING_KEYS.map((k) => {
+                    const val = activeFunding[k];
+                    const pct = activeFunding.total > 0 ? (val / activeFunding.total) * 100 : 0;
+                    return (
+                      <div
+                        key={k}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: 11.5,
+                          opacity: val > 0 ? 1 : 0.42,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: '50%',
+                              background: FUNDING_META[k].color,
+                              display: 'inline-block',
+                            }}
+                          />
+                          <span style={{ color: 'var(--text-primary)' }}>{FUNDING_META[k].label}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontFamily: 'var(--font-mono)' }}>
+                          <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                            {formatEurFull(val)}
+                          </span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: 10.5, minWidth: 42, textAlign: 'right' }}>
+                            {formatPct(pct)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                Sem dotação prevista em 2027 (selecione <strong>Total PIDDAR</strong> para ver o financiamento plurianual).
+              </div>
+            )}
           </section>
 
           {/* 3. Perfil Plurianual das Portarias (2024-2030+) */}

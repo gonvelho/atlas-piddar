@@ -17,7 +17,28 @@ export type ViewMode = 'atlas' | 'observatory';
 
 export type ObservatorySubMode = 'constellation' | 'timeline';
 
-export type GroupByMode = 'dept' | 'delay' | 'scope';
+export type GroupByMode = 'dept' | 'delay' | 'scope' | 'funding';
+
+export type FundingSourceKey = 'comunitario' | 'nacional' | 'regional';
+
+export type FundingFilter = 'ALL' | FundingSourceKey | 'prr';
+
+export interface FundingBreakdown {
+  nacional: number;
+  comunitario: number;
+  regional: number;
+  total: number;
+}
+
+export interface ProjectFunding {
+  y2027: FundingBreakdown;
+  totalPiddar: FundingBreakdown;
+  primarySource: FundingSourceKey;
+  hasComunitario: boolean;
+  hasNacional: boolean;
+  hasRegional: boolean;
+  isPrr: boolean;
+}
 
 export interface ProjectGeo {
   scope: 'local' | 'regional';
@@ -85,6 +106,7 @@ export interface PiddarProject {
   reprogCount: number;
   severity: SeverityTier;
   geo: ProjectGeo;
+  funding: ProjectFunding;
   plurianual: ProjectPlurianual | null;
   portarias: PortariaEntry[];
 }
@@ -115,6 +137,7 @@ export interface FilterState {
   preset: FilterPreset;
   dept: string; // 'ALL' or deptRaw
   concelho: string; // 'ALL' or concelho name
+  funding: FundingFilter;
   minDelay: number; // 0..8
   search: string;
 }

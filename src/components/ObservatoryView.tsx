@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { CalendarRange, Sparkles } from 'lucide-react';
 import type { GroupByMode, ObservatorySubMode, PiddarProject } from '../types/piddar';
-import { formatEurCompact, SEVERITY_META, titleCasePt } from '../utils/format';
+import { formatEurCompact, formatFundingSummary, FUNDING_META, SEVERITY_META, titleCasePt } from '../utils/format';
 
 interface ObservatoryViewProps {
   projects: PiddarProject[];
@@ -21,6 +21,7 @@ interface ForceNode extends d3.SimulationNodeDatum {
 function getGroupKey(p: PiddarProject, mode: GroupByMode): string | null {
   if (mode === 'dept') return p.deptShort;
   if (mode === 'scope') return p.geo.scope === 'local' ? p.geo.concelho : 'Âmbito Regional';
+  if (mode === 'funding') return FUNDING_META[p.funding.primarySource].shortLabel;
   if (p.delayYears >= 4) return '+4 a +8 anos';
   if (p.delayYears === 3) return '+3 anos';
   if (p.delayYears === 2) return '+2 anos';
@@ -215,6 +216,7 @@ export function ObservatoryView({
             >
               <option value="dept">Secretaria Regional</option>
               <option value="delay">Anos de Atraso</option>
+              <option value="funding">Fonte de Financiamento Principal</option>
               <option value="scope">Concelho vs. Âmbito Regional</option>
             </select>
           </div>
@@ -553,6 +555,12 @@ export function ObservatoryView({
             <div>
               <div className="tooltip-kv-label">Programado 27</div>
               <div className="tooltip-kv-val">{formatEurCompact(hovered.project.programado2027)}</div>
+            </div>
+            <div style={{ gridColumn: '1 / -1', paddingTop: 4, borderTop: '1px solid var(--border-subtle)' }}>
+              <div className="tooltip-kv-label">Financiamento Previsto</div>
+              <div className="tooltip-kv-val" style={{ color: '#38bdf8', fontSize: 10.5 }}>
+                {formatFundingSummary(hovered.project.funding)}
+              </div>
             </div>
           </div>
         </div>

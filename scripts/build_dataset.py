@@ -13,12 +13,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import openpyxl
+from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_PATH = Path(__file__).resolve().parent.parent / "src" / "data" / "piddar_data.json"
 
 EXCEL_EXEC = ROOT / "PIDDAR_RAM_2026_Execucao_vs_Previsto.xlsx"
 EXCEL_PROG = ROOT / "programacao_piddar.xlsx"
+PDF_MAPA_III = ROOT / "PIDDAR_2027_Mapa_III.pdf"
 
 # Centroids of the 11 municipalities of RAM (WGS84 lon, lat)
 CONCELHO_CENTERS = {
@@ -251,8 +253,142 @@ def load_programacao():
     return plurianual_by_code, vigentes_by_code, reprog_by_code
 
 
+def parse_pt_int(text: str):
+    cleaned = re.sub(r"\s+", "", text)
+    if re.fullmatch(r"-?\d+", cleaned):
+        return int(cleaned)
+    return None
+
+
+def extract_funding_from_mapa_iii():
+    """
+    Parse PIDDAR_2027_Mapa_III.pdf using x/y text coordinates to extract exact
+    funding source breakdowns (1. Nacional, 2. Comunitário, 3. Regional)
+    for 2027 and Total PIDDAR for every 5xxxx project.
+    """
+    reader = PdfReader(str(PDF_MAPA_III))
+    funding_by_code = defaultdict(
+        lambda: {
+            "y2027": {"nacional": 0.0, "comunitario": 0.0, "regional": 0.0},
+            "totalPiddar": {"nacional": 0.0, "comunitario": 0.0, "regional": 0.0},
+        }
+    )
+
+    current_code = None
+
+    for page in reader.pages:
+        spans = []
+
+        def visitor(text, cm, tm, font_dict, font_size):
+            t = text.strip()
+            if t:
+                spans.append((float(tm[4]), float(tm[5]), t))
+
+        page.extract_text(visitor_text=visitor)
+        # Sort top-to-bottom (descending y), then left-to-right (ascending x)
+        spans.sort(key=lambda s: (-s[1], s[0]))
+
+        # Group into visual lines within 4.5pt vertical tolerance
+        lines = []
+        for x, y, t in spans:
+            if lines and abs(lines[-1]["y"] - y) <= 4.5:
+                lines[-1]["items"].append((x, t))
+            else:
+                lines.append({"y": y, "items": [(x, t)]})
+
+        for line in lines:
+            items = sorted(line["items"], key=lambda p: p[0])
+
+            # Check for project start (x < 60, "5xxxx - ...")
+            for x, t in items:
+                if x < 60:
+                    m_proj = re.match(r"^(\d{5})\s*-\s*", t)
+                    if m_proj:
+                        current_code = m_proj.group(1)
+                    elif t.startswith("TOTAL DO PROJECTO"):
+                        # Keep current_code until next project or reset safely
+                        pass
+
+            # Check for funding source row ("1. Financ. Nacional", "2. Financ. Comunitário", "3. Financ. Regional")
+            source_key = None
+            for x, t in items:
+                if 260 <= x <= 380:
+                    if t.startswith("1. Financ."):
+                        source_key = "nacional"
+                    elif t.startswith("2. Financ."):
+                        source_key = "comunitario"
+                    elif t.startswith("3. Financ."):
+                        source_key = "regional"
+
+            if source_key and current_code:
+                val_2027 = 0.0
+                val_total = 0.0
+                for x, t in items:
+                    if x < 390:
+                        continue
+                    # Handle merged multi-column numeric spans (e.g. "0    90 000    250 000    250 000     0    590 000")
+                    parts = [p.strip() for p in re.split(r"\s{2,}", t) if p.strip()]
+                    if len(parts) >= 6 and all(parse_pt_int(p) is not None for p in parts):
+                        nums = [parse_pt_int(p) for p in parts]
+                        # If 7 columns: [exec_ant, 2026, 2027, 2028, 2029, seg, total]
+                        # If 6 columns (starting at x~500): [2026, 2027, 2028, 2029, seg, total]
+                        val_2027 = float(nums[2] if len(nums) == 7 else nums[1])
+                        val_total = float(nums[-1])
+                        continue
+                    num = parse_pt_int(t)
+                    if num is None:
+                        continue
+                    if 515 <= x <= 585:
+                        val_2027 = float(num)
+                    elif x >= 775:
+                        val_total = float(num)
+                funding_by_code[current_code]["y2027"][source_key] += val_2027
+                funding_by_code[current_code]["totalPiddar"][source_key] += val_total
+
+    return funding_by_code
+
+
+def build_funding_obj(raw_entry, titulo: str, medida: str):
+    y27 = raw_entry["y2027"] if raw_entry else {"nacional": 0.0, "comunitario": 0.0, "regional": 0.0}
+    tot = raw_entry["totalPiddar"] if raw_entry else {"nacional": 0.0, "comunitario": 0.0, "regional": 0.0}
+
+    y27_sum = round(y27["nacional"] + y27["comunitario"] + y27["regional"], 2)
+    tot_sum = round(tot["nacional"] + tot["comunitario"] + tot["regional"], 2)
+
+    ref = y27 if y27_sum > 0 else tot
+    primary = max(("regional", "comunitario", "nacional"), key=lambda k: ref[k])
+
+    txt = f"{medida} {titulo}".upper()
+    is_prr = bool(
+        "102 -" in medida
+        or re.search(r"\bPRR\b", txt)
+        or re.search(r"\b(RE|RP|TD)-C\d{2}", txt)
+    )
+
+    return {
+        "y2027": {
+            "nacional": y27["nacional"],
+            "comunitario": y27["comunitario"],
+            "regional": y27["regional"],
+            "total": y27_sum,
+        },
+        "totalPiddar": {
+            "nacional": tot["nacional"],
+            "comunitario": tot["comunitario"],
+            "regional": tot["regional"],
+            "total": tot_sum,
+        },
+        "primarySource": primary,
+        "hasComunitario": (y27["comunitario"] > 0 or tot["comunitario"] > 0),
+        "hasNacional": (y27["nacional"] > 0 or tot["nacional"] > 0),
+        "hasRegional": (y27["regional"] > 0 or tot["regional"] > 0),
+        "isPrr": is_prr,
+    }
+
+
 def main():
     plurianual_by_code, vigentes_by_code, reprog_by_code = load_programacao()
+    funding_by_code = extract_funding_from_mapa_iii()
 
     wb = openpyxl.load_workbook(EXCEL_EXEC, read_only=True, data_only=True)
     ws = wb["Projetos Comuns (579)"]
@@ -315,6 +451,7 @@ def main():
 
         has_reprog = len(reprog_list) > 0
         pluri = plurianual_by_code.get(code)
+        funding = build_funding_obj(funding_by_code.get(code), titulo, medida)
 
         projects.append({
             "code": code,
@@ -344,6 +481,7 @@ def main():
             "reprogCount": len(reprog_list),
             "severity": severity,
             "geo": geo,
+            "funding": funding,
             "plurianual": pluri,
             "portarias": portarias,
         })
@@ -362,6 +500,22 @@ def main():
     assert zero_cnt == 288, f"Expected 288 zero exec, got {zero_cnt}"
     assert critical_cnt == 202, f"Expected 202 critical, got {critical_cnt}"
     assert union_cnt == 481, f"Expected 481 union, got {union_cnt}"
+
+    # Reconcile funding 2027 totals against Excel Programado 2027
+    matched_funding = sum(1 for p in projects if p["code"] in funding_by_code)
+    mismatches = [
+        (p["code"], p["programado2027"], p["funding"]["y2027"]["total"])
+        for p in projects
+        if abs(p["programado2027"] - p["funding"]["y2027"]["total"]) > 1.0
+    ]
+    comun_cnt = sum(1 for p in projects if p["funding"]["hasComunitario"] and (p["isDelayed"] or p["isZeroExec"]))
+    nac_cnt = sum(1 for p in projects if p["funding"]["hasNacional"] and (p["isDelayed"] or p["isZeroExec"]))
+    reg_cnt = sum(1 for p in projects if p["funding"]["hasRegional"] and (p["isDelayed"] or p["isZeroExec"]))
+    prr_cnt = sum(1 for p in projects if p["funding"]["isPrr"] and (p["isDelayed"] or p["isZeroExec"]))
+    print(f"Funding matched: {matched_funding}/579 | 2027 reconciliation mismatches: {len(mismatches)}")
+    if mismatches:
+        print("  Sample mismatches:", mismatches[:10])
+    print(f"Funding (481 adiados/zero): Comunitário={comun_cnt} | Nacional={nac_cnt} | Regional={reg_cnt} | PRR={prr_cnt}")
 
     concelho_counts = Counter(p["geo"]["concelho"] for p in projects if p["isDelayed"] or p["isZeroExec"])
 
