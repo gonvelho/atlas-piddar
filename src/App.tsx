@@ -47,6 +47,7 @@ export function App() {
       if (filters.preset === 'prazo_adiado' && !p.isDelayed) return false;
       if (filters.preset === 'execucao_zero' && !p.isZeroExec) return false;
       if (filters.preset === 'reprogramados' && !p.hasReprogramacao) return false;
+      if (filters.preset === 'rebatizados' && !p.rebrand) return false;
 
       if (filters.dept !== 'ALL' && p.deptRaw !== filters.dept) return false;
       if (filters.concelho !== 'ALL' && p.geo.concelho !== filters.concelho) return false;

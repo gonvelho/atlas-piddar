@@ -45,14 +45,16 @@ HIST_FILES = {
 }
 
 # Projects inscribed as "Novos Projetos 2027" that are documented rebrandings /
-# re-codings of earlier PIDDAR projects that disappeared without execution.
+# re-codings of earlier PIDDAR projects (Grupo A: 0 € exec; Grupo B: estruturais).
 REBRANDED_PROJECTS = [
     {
         "code": "54028",
         "predecessorCode": "52257",
+        "predecessorCodes": ["52257"],
         "predecessorTitle": "REABILITAÇÃO PÓLO DE OVINICULTURA DA EZM EM SANTANA",
         "predecessorYears": "2020–2024",
-        "predecessorLastPag": 0.0,  # Verified 0 € in PIDDAR_Rel_Exec_2024.pdf p. 51 & p. 277
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
         "gapYears": [2025, 2026],
         "geo": {
             "scope": "local",
@@ -67,6 +69,276 @@ REBRANDED_PROJECTS = [
             "o mesmo equipamento que esteve inscrito de 2020 a 2024 sob o código 52257 "
             "(Reabilitação Pólo de Ovinicultura da EZM em Santana, até 2,40 M€) com 0 € de execução em todos os 5 anos, "
             "tendo desaparecido dos PIDDAR 2025 e 2026."
+        ),
+    },
+    # --- GRUPO A: Rebatismos / recodificações diretas com 0 € de execução anterior ---
+    {
+        "code": "54119",
+        "predecessorCode": "53424",
+        "predecessorCodes": ["53424"],
+        "predecessorTitle": "PAVILHÃO MULTIUSOS E CENTRO DA JUVENTUDE DO CANIÇO",
+        "predecessorYears": "2024–2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "local",
+            "concelho": "Santa Cruz",
+            "ilha": "Madeira",
+            "lon": -16.837,
+            "lat": 32.649,
+        },
+        "note": (
+            "Rebatizado no PIDDAR 2027 como 'Multiusos do Caniço' (1,94 M€, 100% Financiamento Nacional). "
+            "Substitui diretamente o código 53424 (Pavilhão Multiusos e Centro da Juventude do Caniço, DRESC), "
+            "que esteve inscrito em 2024–2026 (1,90 M€, fim adiado de 2027 para 2029) com 0 € executados."
+        ),
+    },
+    {
+        "code": "54092",
+        "predecessorCode": "53428",
+        "predecessorCodes": ["53428"],
+        "predecessorTitle": "REABILITAÇÃO E REGULARIZAÇÃO DA RIBEIRA DE JOÃO GOMES - 1ª FASE",
+        "predecessorYears": "2024–2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "local",
+            "concelho": "Funchal",
+            "ilha": "Madeira",
+            "lon": -16.904,
+            "lat": 32.652,
+        },
+        "note": (
+            "Recodificado no PIDDAR 2027 como 54092 (11,53 M€, 2026–2029). "
+            "Substitui o código 53428 (Reabilitação e Regularização da Ribeira de João Gomes - 1.ª Fase, DRESC, "
+            "17,93 M€, 2024–2026, fim adiado de 2026 para 2028) que desapareceu em 2027 com 0 € de execução "
+            "(tal como a 2.ª fase 53622, de 11,25 M€)."
+        ),
+    },
+    {
+        "code": "54153",
+        "predecessorCode": "53052 / 53692",
+        "predecessorCodes": ["53052", "53692"],
+        "predecessorTitle": "REVITALIZAÇÃO DA ÁREA BALNEAR DA FRENTE MAR DA RIBEIRA BRAVA",
+        "predecessorYears": "2023 e 2025–2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [2024],
+        "geo": {
+            "scope": "local",
+            "concelho": "Ribeira Brava",
+            "ilha": "Madeira",
+            "lon": -17.064,
+            "lat": 32.671,
+        },
+        "note": (
+            "Terceiro código consecutivo na SPDZOM para a frente mar da Ribeira Brava: "
+            "53052 (2023, 50 k€) → 53692 (2025–2026, até 163,5 k€) → 54153 (2027–2028, 8,00 M€), "
+            "sempre com 0 € de execução nos códigos anteriores. Em 2027 articula-se com o desdobramento "
+            "do antigo projeto integrado 53253 (DRESC, 14,51 M€)."
+        ),
+    },
+    {
+        "code": "54152",
+        "predecessorCode": "53253",
+        "predecessorCodes": ["53253"],
+        "predecessorTitle": "RIBEIRA BRAVA - FRENTE MAR E CANALIZAÇÃO DO TROÇO TERMINAL, INCLUINDO FOZ",
+        "predecessorYears": "2024–2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "local",
+            "concelho": "Ribeira Brava",
+            "ilha": "Madeira",
+            "lon": -17.061,
+            "lat": 32.674,
+        },
+        "note": (
+            "Resulta do desdobramento e recodificação do projeto 53253 (Ribeira Brava - Frente Mar e Canalização "
+            "do Troço Terminal, incluindo Foz, DRESC, 14,51 M€, 2024–2026, fim adiado de 2025 para 2028, 0 € exec.). "
+            "Em 2027 a intervenção na foz/troço terminal passa para 54152 (100 k€, 100% Nacional) enquanto a frente mar "
+            "passa para 54153 na SPDZOM (8,00 M€)."
+        ),
+    },
+    {
+        "code": "54032",
+        "predecessorCode": "53946",
+        "predecessorCodes": ["53946"],
+        "predecessorTitle": "ALARGAMENTO DO MOLHE PRINCIPAL DO PORTO DO PORTO SANTO",
+        "predecessorYears": "2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "local",
+            "concelho": "Porto Santo",
+            "ilha": "Porto Santo",
+            "lon": -16.322,
+            "lat": 33.059,
+        },
+        "note": (
+            "Rebatizado no PIDDAR 2027 como 'Melhoria das Condições de Operacionalidade do Porto do Porto Santo' "
+            "(6,13 M€, 2026–2029). A narrativa da Proposta do PIDDAR 2027 confirma que contempla o alargamento do "
+            "molhe principal entre a rampa RO-RO e o terminal cimenteiro — substituindo o código 53946 (APRAM, 5,25 M€, "
+            "2026–2028) que saiu ao fim de 1 ano com 0 € executados."
+        ),
+    },
+    {
+        "code": "54105",
+        "predecessorCode": "53404",
+        "predecessorCodes": ["53404"],
+        "predecessorTitle": "REQUALIFICAÇÃO DO EDIFÍCIO SEDE DO IEM",
+        "predecessorYears": "2024",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [2025, 2026],
+        "geo": {
+            "scope": "local",
+            "concelho": "Funchal",
+            "ilha": "Madeira",
+            "lon": -16.909,
+            "lat": 32.648,
+        },
+        "note": (
+            "Regressa no PIDDAR 2027 sob o novo código 54105 (800 k€, 100% Financiamento Nacional) após ter estado "
+            "inscrito em 2024 como 53404 (Requalificação do Edifício Sede do IEM, 185,9 k€) com 0 € de execução "
+            "(em 2025–2026 constou também o 53584 para elevadores do mesmo edifício, 152 k€, igualmente com 0 €)."
+        ),
+    },
+    {
+        "code": "53511",
+        "predecessorCode": "53175",
+        "predecessorCodes": ["53175"],
+        "predecessorTitle": "OPRAM543 - CONSTRUÇÃO DE BANCADA NO CAMPO DE FUTEBOL DO PORTO DA CRUZ",
+        "predecessorYears": "2023",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [2026],
+        "geo": {
+            "scope": "local",
+            "concelho": "Machico",
+            "ilha": "Madeira",
+            "lon": -16.828,
+            "lat": 32.773,
+        },
+        "note": (
+            "Mesma obra do Orçamento Participativo (OPRAM543, DRESC): inscrita em 2023 como 53175 (1,00 M€, 0 € exec.), "
+            "recodificada em 2024–2025 como 53511 (1,06 M€, 0 € exec.), ausente do PIDDAR 2026 e reinscrita em 2027 "
+            "com 1,62 M€ e fim adiado para 2028."
+        ),
+    },
+    {
+        "code": "54091",
+        "predecessorCode": "50284",
+        "predecessorCodes": ["50284"],
+        "predecessorTitle": "REQUALIFICAÇÃO DO MIRADOURO E ZONA ENVOLVENTE DO CABO GIRÃO",
+        "predecessorYears": "2017",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+        "geo": {
+            "scope": "local",
+            "concelho": "Câmara de Lobos",
+            "ilha": "Madeira",
+            "lon": -17.004,
+            "lat": 32.656,
+        },
+        "note": (
+            "Regressa no PIDDAR 2027 sob título simplificado ('Miradouro do Cabo Girão', DRESC, 350 k€, 2027–2030) "
+            "para estudos e novas estruturas de apoio, após a inscrição anterior de 2017 sob o código 50284 "
+            "(Requalificação do Miradouro e Zona Envolvente do Cabo Girão, 95,5 k€) ter terminado com 0 € executados."
+        ),
+    },
+    {
+        "code": "54058",
+        "predecessorCode": "51449",
+        "predecessorCodes": ["51449"],
+        "predecessorTitle": "BREC - BUSCA E RESGATE EM ESTRUTURAS COLAPSADAS",
+        "predecessorYears": "2016–2017",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+        "geo": {
+            "scope": "regional",
+            "concelho": "Âmbito Regional",
+            "ilha": "RAM",
+            "lon": None,
+            "lat": None,
+        },
+        "note": (
+            "Retoma da valência de Busca e Resgate em Estruturas Colapsadas (BREC) do SRPC sob novo código 54058 "
+            "(1,05 M€, 2027–2029), dez anos após o projeto antecessor 51449 (2016–2017, 80 k€) ter encerrado "
+            "com 0 € de execução."
+        ),
+    },
+    # --- GRUPO B: Recodificações de projetos estruturais / plurianuais ---
+    {
+        "code": "54144",
+        "predecessorCode": "50315",
+        "predecessorCodes": ["50315"],
+        "predecessorTitle": "REFORMULAÇÃO DO NÓ DO CAMPANÁRIO",
+        "predecessorYears": "2016–2026 (início 2013)",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 108461.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "local",
+            "concelho": "Ribeira Brava",
+            "ilha": "Madeira",
+            "lon": -17.032,
+            "lat": 32.668,
+        },
+        "note": (
+            "Um dos projetos mais antigos do PIDDAR (50315, início em 2013, 7 orçamentos entre 2016 e 2026, "
+            "fim adiado de 2016 → 2022 → 2024 → 2029, chegou a 4,01 M€, com ~108,5 k€ executados até 2021 e 0 € desde então). "
+            "Em 2027 o código 50315 desaparece e é recriado sob 54144 (237 k€) reiniciando estudos com fim em 2030."
+        ),
+    },
+    {
+        "code": "54056",
+        "predecessorCode": "53569",
+        "predecessorCodes": ["53569"],
+        "predecessorTitle": "EXPANSÃO DO PARQUE HABITACIONAL",
+        "predecessorYears": "2025–2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 0.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "regional",
+            "concelho": "Âmbito Regional",
+            "ilha": "RAM",
+            "lon": None,
+            "lat": None,
+        },
+        "note": (
+            "Substitui o megaprojeto 53569 (Expansão do Parque Habitacional, IHM, EPERAM, 458,5 M€ em 2025–2026, "
+            "0 € executados), que desaparece no PIDDAR 2027 dando lugar a 54056 (91,82 M€, 2027–2030) "
+            "e ao projeto complementar 54059 (Gestão, Conservação e Reabilitação, 30,82 M€)."
+        ),
+    },
+    {
+        "code": "54110",
+        "predecessorCode": "51953",
+        "predecessorCodes": ["51953"],
+        "predecessorTitle": "BENEFICIAÇÃO/CONSERVAÇÃO DE PAVILHÕES GIMNODESPORTIVOS, POLIDESPORTIVOS E OUTRAS INFRAESTRUTURAS DESPORTIVAS EM ESTABELECIMENTOS DE ENSINO",
+        "predecessorYears": "2019–2026",
+        "predecessorLastPag": 0.0,
+        "predecessorExecAcum": 4438355.0,
+        "gapYears": [],
+        "geo": {
+            "scope": "regional",
+            "concelho": "Âmbito Regional",
+            "ilha": "RAM",
+            "lon": None,
+            "lat": None,
+        },
+        "note": (
+            "Continuidade direta do programa plurianual 51953 (DRESC, 2019–2026, 8 orçamentos, 14,16 M€ totais, "
+            "4,44 M€ executados, fim sucessivamente prorrogado de 2022 até 2029), que sai em 2027 e é recodificado "
+            "como 54110 (6,46 M€) com horizonte estendido até 2030."
         ),
     },
 ]
@@ -552,17 +824,22 @@ def build_history_obj(
     fallback_prev26: float,
     fallback_exec26: float,
     fallback_prog27: float,
-    predecessor_code: str | None = None,
+    predecessor_codes: list[str] | None = None,
     predecessor_last_pag: float | None = None,
+    predecessor_exec_acum: float = 0.0,
 ):
     hist_years = sorted(series.keys())
-    # Map each present year to the code that held it (predecessor or current)
+    pred_list = predecessor_codes or []
+    # Map each present year to the code that held it (current code takes priority, then predecessors)
     year_code_pairs = []
     for y in hist_years:
         if code in series[y]:
             year_code_pairs.append((y, code))
-        elif predecessor_code and predecessor_code in series[y]:
-            year_code_pairs.append((y, predecessor_code))
+        else:
+            for pc in pred_list:
+                if pc in series[y]:
+                    year_code_pairs.append((y, pc))
+                    break
 
     if not year_code_pairs:
         return {
@@ -584,7 +861,7 @@ def build_history_obj(
     fim_prog = []
     timeline = []
     sum_prev_16_26 = 0.0
-    last_pred_year = max((y for y, c in year_code_pairs if predecessor_code and c == predecessor_code), default=None)
+    last_pred_year = max((y for y, c in year_code_pairs if c in pred_list), default=None)
 
     for y, c in year_code_pairs:
         rec = series[y][c]
@@ -598,7 +875,7 @@ def build_history_obj(
         pag_y = None
         if (y + 1) in series and c in series[y + 1]:
             pag_y = float(series[y + 1][c].get("pag_prev", 0))
-        elif predecessor_code and c == predecessor_code and y == last_pred_year and predecessor_last_pag is not None:
+        elif c in pred_list and y == last_pred_year and predecessor_last_pag is not None:
             pag_y = float(predecessor_last_pag)
         pt = {
             "year": y,
@@ -607,16 +884,17 @@ def build_history_obj(
             "fim": fim,
             "total": round(float(rec.get("total", 0)), 2),
         }
-        if predecessor_code:
+        if pred_list:
             pt["code"] = c
         timeline.append(pt)
 
     d27 = series.get(2027, {}).get(code, {})
     exec_ant_27 = float(d27.get("exec_ant", 0))
     pag_26 = float(d27.get("pag_prev", fallback_exec26))
-    exec_acum = round(exec_ant_27 + pag_26, 2)
+    exec_acum = round(exec_ant_27 + pag_26 + predecessor_exec_acum, 2)
     total_27 = round(float(d27.get("total", fallback_prog27)), 2)
-    taxa_global = round((exec_acum / total_27 * 100.0), 1) if total_27 > 0 else 0.0
+    denom = total_27 + predecessor_exec_acum if predecessor_exec_acum > 0 else total_27
+    taxa_global = round((exec_acum / denom * 100.0), 1) if denom > 0 else 0.0
 
     first_fim = fim_prog[0] if fim_prog else fallback_end27
     last_fim = d27.get("fim") or fallback_end27
@@ -791,6 +1069,7 @@ def main():
             programado27 = safe_float(r[8])
 
             pred_code = spec["predecessorCode"]
+            pred_codes = spec.get("predecessorCodes") or [pred_code]
             history = build_history_obj(
                 code,
                 historical_series,
@@ -799,17 +1078,18 @@ def main():
                 0.0,
                 executado26,
                 programado27,
-                predecessor_code=pred_code,
+                predecessor_codes=pred_codes,
                 predecessor_last_pag=spec.get("predecessorLastPag"),
+                predecessor_exec_acum=float(spec.get("predecessorExecAcum", 0.0)),
             )
 
-            # Compare last scheduled end of predecessor against new 2027 end
-            pred_fims = [
+            # Compare last scheduled end before 2027 against new 2027 end
+            prior_fims = [
                 pt["fim"]
                 for pt in history["timeline"]
-                if pt.get("code") == pred_code and pt.get("fim") is not None
+                if pt["year"] < 2027 and pt.get("fim") is not None
             ]
-            last_pred_fim = pred_fims[-1] if pred_fims else (end27 or 2027)
+            last_pred_fim = prior_fims[-1] if prior_fims else (end27 or 2027)
             delay_years = max(0, (end27 or 2027) - last_pred_fim)
             is_delayed = delay_years > 0
             is_zero = executado26 == 0.0
@@ -822,8 +1102,14 @@ def main():
                 else "normal"
             )
 
-            reprog_list = reprog_by_code.get(code, []) + reprog_by_code.get(pred_code, [])
-            vig_list = vigentes_by_code.get(code, []) + vigentes_by_code.get(pred_code, [])
+            reprog_list = list(reprog_by_code.get(code, []))
+            vig_list = list(vigentes_by_code.get(code, []))
+            pluri = plurianual_by_code.get(code)
+            for pc in pred_codes:
+                reprog_list += reprog_by_code.get(pc, [])
+                vig_list += vigentes_by_code.get(pc, [])
+                if pluri is None:
+                    pluri = plurianual_by_code.get(pc)
             seen_diplomas = set()
             portarias = []
             for item in sorted(reprog_list + vig_list, key=lambda x: x["data"] or ""):
@@ -861,7 +1147,7 @@ def main():
                 "severity": severity,
                 "geo": spec["geo"],
                 "funding": build_funding_obj(funding_by_code.get(code), titulo, medida),
-                "plurianual": plurianual_by_code.get(code) or plurianual_by_code.get(pred_code),
+                "plurianual": pluri,
                 "portarias": portarias,
                 "history": history,
                 "rebrand": {

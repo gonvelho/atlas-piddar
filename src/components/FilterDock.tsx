@@ -19,7 +19,8 @@ const PRESETS: { id: FilterPreset; label: string; tone?: string; countKey: keyof
   { id: 'prazo_adiado', label: 'Prazo Adiado', tone: 'amber', countKey: 'totalPrazoAdiado' },
   { id: 'execucao_zero', label: 'Execução Zero 2026', tone: 'indigo', countKey: 'totalExecucaoZero' },
   { id: 'reprogramados', label: 'Com Portaria Reprog.', tone: 'sky', countKey: 'totalComReprogramacao' },
-  { id: 'todos', label: 'Todos os Comuns', tone: 'sky', countKey: 'totalComuns' },
+  { id: 'rebatizados', label: 'Rebatizados / Recodif.', tone: 'indigo', countKey: 'totalRebatizados' },
+  { id: 'todos', label: 'Todos no Atlas', tone: 'sky', countKey: 'totalComuns' },
 ];
 
 export function FilterDock({

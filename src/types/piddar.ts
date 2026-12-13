@@ -13,6 +13,7 @@ export type FilterPreset =
   | 'prazo_adiado'
   | 'execucao_zero'
   | 'reprogramados'
+  | 'rebatizados'
   | 'todos';
 
 export type ViewMode = 'atlas' | 'observatory';
@@ -162,7 +163,7 @@ export interface PiddarDataset {
     totalExecucaoZero: number;
     totalCriticos: number;
     totalComReprogramacao: number;
-    totalRebatizados?: number;
+    totalRebatizados: number;
     totalNuncaExecutadas: number;
     totalCronicos: number;
     totalLocalizados: number;
