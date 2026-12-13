@@ -18,14 +18,14 @@ interface ForceNode extends d3.SimulationNodeDatum {
   targetY: number;
 }
 
-function getGroupKey(p: PiddarProject, mode: GroupByMode): string {
+function getGroupKey(p: PiddarProject, mode: GroupByMode): string | null {
   if (mode === 'dept') return p.deptShort;
   if (mode === 'scope') return p.geo.scope === 'local' ? p.geo.concelho : 'Âmbito Regional';
   if (p.delayYears >= 4) return '+4 a +8 anos';
   if (p.delayYears === 3) return '+3 anos';
   if (p.delayYears === 2) return '+2 anos';
   if (p.delayYears === 1) return '+1 ano';
-  return '0 € (sem atraso)';
+  return null;
 }
 
 export function ObservatoryView({
@@ -57,9 +57,14 @@ export function ObservatoryView({
 
   const isMobile = size.width < 700;
 
+  const constellationProjects = useMemo(
+    () => (groupBy === 'delay' ? projects.filter((p) => p.delayYears > 0) : projects),
+    [projects, groupBy]
+  );
+
   // Compute deterministic static layout via synchronous d3.forceSimulation
   const { nodes, clusterCenters, svgHeight } = useMemo(() => {
-    if (subMode !== 'constellation' || projects.length === 0) {
+    if (subMode !== 'constellation' || constellationProjects.length === 0) {
       return {
         nodes: [] as ForceNode[],
         clusterCenters: [] as { key: string; x: number; y: number; count: number; total: number }[],
@@ -67,10 +72,10 @@ export function ObservatoryView({
       };
     }
 
-    const grouped = d3.group(projects, (p) => getGroupKey(p, groupBy));
-    const keys = Array.from(grouped.keys()).sort((a, b) => {
+    const grouped = d3.group(constellationProjects, (p) => getGroupKey(p, groupBy) ?? '');
+    const keys = Array.from(grouped.keys()).filter(Boolean).sort((a, b) => {
       if (groupBy === 'delay') {
-        const order = ['+4 a +8 anos', '+3 anos', '+2 anos', '+1 ano', '0 € (sem atraso)'];
+        const order = ['+4 a +8 anos', '+3 anos', '+2 anos', '+1 ano'];
         return order.indexOf(a) - order.indexOf(b);
       }
       return (grouped.get(b)?.length ?? 0) - (grouped.get(a)?.length ?? 0);
@@ -113,14 +118,14 @@ export function ObservatoryView({
       });
     });
 
-    const maxBudget = d3.max(projects, (p) => Math.max(p.porExecutar2026, p.programado2027, 25_000)) ?? 10_000_000;
+    const maxBudget = d3.max(constellationProjects, (p) => Math.max(p.porExecutar2026, p.programado2027, 25_000)) ?? 10_000_000;
     const rScale = d3
       .scaleSqrt()
       .domain([0, maxBudget])
       .range(isMobile ? [2.2, 12] : [2.6, Math.min(18, Math.max(12, cellW * 0.085))]);
 
-    const simNodes: ForceNode[] = projects.map((p) => {
-      const gk = getGroupKey(p, groupBy);
+    const simNodes: ForceNode[] = constellationProjects.map((p) => {
+      const gk = getGroupKey(p, groupBy) ?? '';
       const c = centers.get(gk) ?? { x: size.width / 2, y: totalHeight / 2, minX: 20, maxX: size.width - 20, minY: 40, maxY: totalHeight - 20 };
       return {
         project: p,
@@ -152,7 +157,7 @@ export function ObservatoryView({
     }
 
     return { nodes: simNodes, clusterCenters: centerList, svgHeight: totalHeight };
-  }, [projects, groupBy, size, subMode, isMobile]);
+  }, [constellationProjects, groupBy, size, subMode, isMobile]);
 
   // Sorted list for Slippage Timeline
   const timelineProjects = useMemo(() => {
@@ -188,7 +193,7 @@ export function ObservatoryView({
             onClick={() => setSubMode('constellation')}
           >
             <Sparkles size={14} />
-            Constelação de Projetos ({projects.length})
+            Constelação de Projetos ({constellationProjects.length})
           </button>
           <button
             type="button"
