@@ -75,7 +75,7 @@ export function FilterDock({
           value={filters.dept}
           onChange={(e) => onChange({ ...filters, dept: e.target.value })}
         >
-          <option value="ALL">Todas as Secretarias (9)</option>
+          <option value="ALL">Secretaria: Todas (9)</option>
           {departments.map((d) => (
             <option key={d.raw} value={d.raw}>
               {d.short} — {d.name}
@@ -89,7 +89,7 @@ export function FilterDock({
           value={filters.concelho}
           onChange={(e) => onChange({ ...filters, concelho: e.target.value })}
         >
-          <option value="ALL">Toda a RAM (11 Concelhos + Reg.)</option>
+          <option value="ALL">Território: Toda a RAM</option>
           <option value="Âmbito Regional">Âmbito Regional (RAM)</option>
           {concelhos.map((c) => (
             <option key={c} value={c}>
@@ -104,11 +104,11 @@ export function FilterDock({
           value={filters.funding}
           onChange={(e) => onChange({ ...filters, funding: e.target.value as FundingFilter })}
         >
-          <option value="ALL">Todas as Fontes de Financ.</option>
-          <option value="comunitario">Com Financiamento Comunitário (UE)</option>
-          <option value="nacional">Com Financiamento Nacional (OE)</option>
-          <option value="regional">Com Financiamento Regional (RAM)</option>
-          <option value="prr">PRR (Identificação Explícita)</option>
+          <option value="ALL">Financiamento: Todos</option>
+          <option value="comunitario">Comunitário (UE)</option>
+          <option value="nacional">Nacional (OE)</option>
+          <option value="regional">Regional (RAM)</option>
+          <option value="prr">PRR (Explícito)</option>
         </select>
 
         <select
@@ -117,7 +117,7 @@ export function FilterDock({
           value={filters.minDelay}
           onChange={(e) => onChange({ ...filters, minDelay: Number(e.target.value) })}
         >
-          <option value={0}>Qualquer atraso</option>
+          <option value={0}>Atraso: Qualquer</option>
           <option value={1}>Atraso ≥ +1 ano</option>
           <option value={2}>Atraso ≥ +2 anos</option>
           <option value={3}>Atraso ≥ +3 anos</option>
