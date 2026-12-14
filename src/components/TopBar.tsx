@@ -63,7 +63,7 @@ export function TopBar({ filtered, viewMode, onViewModeChange }: TopBarProps) {
           onClick={() => onViewModeChange('observatory')}
         >
           <Layers size={15} />
-          Observatório (100%)
+          Observatório
         </button>
       </nav>
     </header>
