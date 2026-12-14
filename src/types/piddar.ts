@@ -98,6 +98,14 @@ export interface ProjectRebrand {
   note: string;
 }
 
+export interface ProjectPhaseStatus {
+  completedPhase: string;
+  completedDate: string;
+  pendingWork: string;
+  sourceLabel: string;
+  sourceUrl?: string | null;
+}
+
 export interface ProjectHistory {
   firstYear: number;
   yearsInPiddar: number;
@@ -146,6 +154,7 @@ export interface PiddarProject {
   portarias: PortariaEntry[];
   history: ProjectHistory;
   rebrand?: ProjectRebrand | null;
+  phaseStatus?: ProjectPhaseStatus | null;
   isFalsePositive?: boolean;
   falsePositiveReason?: string | null;
   rawDelayYears?: number;

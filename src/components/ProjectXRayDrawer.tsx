@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, CalendarClock, FileText, History, Landmark, MapPin, Repeat2, X } from 'lucide-react';
+import { AlertTriangle, CalendarClock, ExternalLink, FileText, History, Landmark, Layers, MapPin, Repeat2, X } from 'lucide-react';
 import type { FundingSourceKey, PiddarProject } from '../types/piddar';
 import {
   formatEurCompact,
@@ -141,6 +141,19 @@ export function ProjectXRayDrawer({ project, onClose }: ProjectXRayDrawerProps) 
                 Rebatizado (ex-#{project.rebrand.predecessorCode})
               </span>
             )}
+            {project.phaseStatus && (
+              <span
+                className="status-badge"
+                style={{
+                  background: 'rgba(20, 184, 166, 0.16)',
+                  color: '#2dd4bf',
+                  border: '1px solid rgba(45, 212, 191, 0.4)',
+                }}
+              >
+                <Layers size={12} />
+                1.ª fase concluída ({project.phaseStatus.completedDate})
+              </span>
+            )}
             {project.history?.isNeverExecuted && (
               <span
                 className="status-badge"
@@ -198,6 +211,58 @@ export function ProjectXRayDrawer({ project, onClose }: ProjectXRayDrawerProps) 
               <p style={{ fontSize: 11.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: 0 }}>
                 {project.rebrand.note}
               </p>
+            </section>
+          )}
+
+          {/* 0b. Nota de Obra Faseada (1.ª Fase Concluída na Imprensa) */}
+          {project.phaseStatus && (
+            <section
+              className="xray-section"
+              style={{
+                background: 'rgba(20, 184, 166, 0.08)',
+                border: '1px solid rgba(45, 212, 191, 0.35)',
+                borderRadius: 10,
+                padding: '11px 13px',
+              }}
+            >
+              <div className="xray-section-title" style={{ marginBottom: 6 }}>
+                <span style={{ color: '#2dd4bf', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Layers size={13} />
+                  Obra Faseada · 1.ª Fase Concluída
+                </span>
+                <span style={{ color: '#5eead4', fontFamily: 'var(--font-mono)', fontSize: 10.5 }}>
+                  {project.phaseStatus.completedDate}
+                </span>
+              </div>
+              <p style={{ fontSize: 11.5, lineHeight: 1.5, color: 'var(--text-primary)', margin: '0 0 5px' }}>
+                <strong style={{ color: '#99f6e4' }}>Já concluído:</strong> {project.phaseStatus.completedPhase}
+              </p>
+              <p style={{ fontSize: 11.5, lineHeight: 1.5, color: 'var(--text-secondary)', margin: 0 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Em falta no PIDDAR:</strong> {project.phaseStatus.pendingWork}
+              </p>
+              {project.phaseStatus.sourceLabel && (
+                <div style={{ marginTop: 6, fontSize: 10.5, color: '#5eead4' }}>
+                  {project.phaseStatus.sourceUrl ? (
+                    <a
+                      href={project.phaseStatus.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        color: '#5eead4',
+                        textDecoration: 'none',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                      }}
+                    >
+                      Fonte: {project.phaseStatus.sourceLabel}
+                      <ExternalLink size={10} />
+                    </a>
+                  ) : (
+                    <span>Fonte: {project.phaseStatus.sourceLabel}</span>
+                  )}
+                </div>
+              )}
             </section>
           )}
 

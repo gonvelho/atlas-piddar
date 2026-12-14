@@ -343,6 +343,109 @@ REBRANDED_PROJECTS = [
     },
 ]
 
+# Projects verified against regional press (up to Dec 2026) as already inaugurated,
+# physically completed, operational, or formally closed — despite < 95% global PIDDAR execution.
+PRESS_VERIFIED_CONCLUDED = {
+    "52051": "Pavilhão Gimnodesportivo do Estreito de Câmara de Lobos (Marcos Freitas) inaugurado a 28/02/2025 (93,6% exec.; verba residual para conta final).",
+    "53260": "Cemitério Novo do Porto da Cruz inaugurado a 04/10/2025 (88,6% exec.; tranche final do contrato-programa para CM Machico em 2027).",
+    "53126": "Zona de Lazer e Envolvente da Fonte da Areia (Porto Santo) concluída e aberta a 01/09/2023 (87,3% exec.; saldo residual de fecho).",
+    "52050": "Reabilitação principal da EB23/S Dr. Ângelo Augusto da Silva concluída a 09/09/2026 (90,3% exec.; saldo para acertos finais e polidesportivos).",
+    "52891": "Quinta do Leme (STEE concluído em 04/2021 e Núcleo de Expressão Artística em 10/07/2024; 91,8% exec., residual de 10 k€ em 2027).",
+    "53023": "Centro de Inclusão Social da Madeira inaugurado a 12/07/2019 (micro-rubrica homónima de equipamento complementar CACI).",
+    "52388": "Frente mar e pontão da Madalena do Mar (SPDZOM) concluídos no verão de 2021 (código residual de 5 k€ sem execução).",
+    "53809": "Modelo Regional de Transportes Públicos (rede SIGA / GIRO) em operação desde 01/07/2024 (linha de encargos anuais de concessões).",
+    "52376": "Linha de Crédito Apoiar Madeira 2020 formalmente encerrada desde 2022 (76,3% exec.; residual de 5 k€ em 2027).",
+}
+
+# Phased projects remaining in the Atlas where a first phase / stretch / facility was
+# confirmed as inaugurated or reopened in the regional press, while subsequent phases remain pending.
+PHASED_PRESS_NOTES = {
+    "51553": {
+        "completedPhase": "Requalificação da parte seca da Marina do Funchal (obras civis concluídas em 2025, entrega de espaços em nov/2025 e inauguração a 12/12/2026).",
+        "completedDate": "2025–12/2026",
+        "pendingWork": "Restantes componentes de proteção marítima e engenharia portuária do contrato-programa APRAM até 2028 (1,10 M€ em 2027).",
+        "sourceLabel": "Funchal Notícias (nov/2026)",
+        "sourceUrl": "https://funchalnoticias.net/2026/11/22/marina-do-funchal-parte-seca-com-inauguracao-no-dia-12-de-dezembro/",
+    },
+    "51926": {
+        "completedPhase": "Empreitada principal de requalificação física do Jardim Botânico concluída a 14/09/2023 (~891 k€) e nova sinalética digital em ago/2025.",
+        "completedDate": "09/2023",
+        "pendingWork": "Ações complementares de conservação e dinamização do IFCN previstas para 2027 (320,7 k€).",
+        "sourceLabel": "IFCN / Portal do Governo",
+        "sourceUrl": "https://ifcn.madeira.gov.pt/fr/fundos/programa-madeira-14-20/requalificacao-do-jardim-botanico-da-madeira-eng-rui-vieira.html",
+    },
+    "51418": {
+        "completedPhase": "Núcleo Museológico do Forte de São Filipe (1.ª célula satélite, Largo do Pelourinho) inaugurado a 27/10/2025.",
+        "completedDate": "10/2025",
+        "pendingWork": "Sede principal do Museu de Arqueologia da Madeira (prevista para o Forte de São Tiago) e restauro do espólio (prazo adiado para 2029).",
+        "sourceLabel": "DN Madeira (27/10/2025)",
+        "sourceUrl": "https://www.dnoticias.pt/2025/10/27/468151-museu-de-arqueologia-ganha-avanco-com-nucleo-museologico-do-forte-de-sao-filipe/",
+    },
+    "52550": {
+        "completedPhase": "Substituição dos cabeços de amarração no Cais 1 e rampa Ro-Ro do Porto do Funchal concluída em fevereiro de 2024.",
+        "completedDate": "02/2024",
+        "pendingWork": "Nova fase nos Cais 2 e 3 do Porto do Funchal (29 cabeços de 200 t, ~3,5 M€) anunciada em out/2026 para arrancar em 2027.",
+        "sourceLabel": "DN Madeira (08/02/2024 e 30/10/2026)",
+        "sourceUrl": "https://www.dnoticias.pt/2024/2/8/393285-novos-pontoes-de-amarracao-estreados-pelo-lobo-marinho/",
+    },
+    "54110": {
+        "completedPhase": "Reabilitação profunda do Pavilhão Gimnodesportivo da EB 2/3 do Caniço (~902 k€) concluída e visitada a 03/03/2026.",
+        "completedDate": "03/2026",
+        "pendingWork": "Novas empreitadas sob o código recodificado 54110 até 2030, incluindo o Pavilhão e Polidesportivo da EBS de Santana (2,60 M€).",
+        "sourceLabel": "JM Madeira (03/03/2026)",
+        "sourceUrl": "https://www.jm-madeira.pt/not%C3%ADcias/regi-o/19750263/reabilitacao-do-pavilhao-da-eb-2-3-do-canico-custou-902-mil-euros.html",
+    },
+    "52060": {
+        "completedPhase": "1.ª fase em São Roque (troço Lombo do Jamboeiro – Galeão – Bugiaria, ~4,4 M€ e reservatório) inaugurada a 11/05/2024.",
+        "completedDate": "05/2024",
+        "pendingWork": "2.ª fase em Santo António (Caminho da Barreira – Curral Velho, ~8,4 M€), com propostas recebidas em out/2026 para obra em 2027.",
+        "sourceLabel": "DN Madeira (11/05/2024 e 10/10/2026)",
+        "sourceUrl": "https://www.dnoticias.pt/2024/5/11/404983-engenheiro-rocha-da-silva-da-nome-a-estrada-que-liga-lombo-do-jamboeiro-a-bugiaria/",
+    },
+    "51523": {
+        "completedPhase": "1.ª unidade pública da rede (Sidraria do Santo da Serra) inaugurada em janeiro de 2020.",
+        "completedDate": "01/2020",
+        "pendingWork": "Construção e equipamento da Sidraria da Madeira em São Roque do Faial (Santana), ainda por concluir (852,5 k€ em 2027).",
+        "sourceLabel": "DN Madeira (25/07/2026)",
+        "sourceUrl": "https://www.dnoticias.pt/2026/7/25/500357-governo-promete-concluir-sidraria-da-madeira/",
+    },
+    "52405": {
+        "completedPhase": "Reabilitação da pista de atletismo, futebol de 5, ténis e padel reaberta em 2022 e recuperação do relvado natural concluída em out/2026.",
+        "completedDate": "2022 / 10/2026",
+        "pendingWork": "Fases adicionais de reabilitação e equipamentos do Centro Desportivo da Madeira previstas até 2028 (195,1 k€ em 2027).",
+        "sourceLabel": "JM Madeira (out/2026)",
+        "sourceUrl": "https://www.jm-madeira.pt/not%C3%ADcias/desporto/30008143/relvado-natural-do-centro-desportivo-da-madeira-ja-foi-recuperado.html",
+    },
+    "52430": {
+        "completedPhase": "1.ª fase de reabilitação da promenade Praia Formosa – Socorridos (>1 M€) concluída e reaberta ao público em junho de 2025.",
+        "completedDate": "06/2025",
+        "pendingWork": "2.ª fase de reforço estrutural (~1,8 M€, concurso lançado em abr/2026) e troços restantes até 2029 (1,68 M€ em 2027).",
+        "sourceLabel": "JM Madeira (jun/2025 e abr/2026)",
+        "sourceUrl": "https://www.jm-madeira.pt/not%C3%ADcias/regi-o/18391963/reabriu-a-promenade-da-praia-formosa-ate-aos-socorridos.html",
+    },
+    "53693": {
+        "completedPhase": "1.ª fase (impermeabilização da cobertura, tanques e iluminação LED) concluída em ago/2026 com reabertura a 07/09/2026.",
+        "completedDate": "09/2026",
+        "pendingWork": "2.ª fase de reabilitação das zonas interiores (148,2 k€, contratada em set/2026) e encargos escalonados até 2028.",
+        "sourceLabel": "DN Madeira (07/09/2026)",
+        "sourceUrl": "https://www.dnoticias.pt/2026/9/7/504514-piscinas-da-ribeira-brava-reabrem-hoje-apos-um-mes-encerradas/",
+    },
+    "53613": {
+        "completedPhase": "Fase I (Unidade Externa de Produção e Armazenamento de Gelo, 1,1 M€ / Mar 2020) inaugurada em fevereiro de 2023.",
+        "completedDate": "02/2023",
+        "pendingWork": "Nova fase de remodelação profunda do Entreposto Frigorífico e Lota (Mar 2030 / FEAMPA, 720 k€ em 2027) ainda com 0 € executados.",
+        "sourceLabel": "RTP Madeira / Portal do Governo",
+        "sourceUrl": "https://madeira.rtp.pt/sociedade/obras-na-lota-do-canical-vao-custar-11-milhoes-de-euros/",
+    },
+    "53129": {
+        "completedPhase": "Apenas instalações provisórias da Esquadra da PSP de Santa Cruz abertas no Caniço a 14/07/2025.",
+        "completedDate": "07/2025 (prov.)",
+        "pendingWork": "Obras definitivas de reabilitação/construção das esquadras da PSP de Santa Cruz e do Porto Santo continuam por concluir.",
+        "sourceLabel": "DN Madeira / Funchal Notícias (07/2025)",
+        "sourceUrl": None,
+    },
+}
+
 # Centroids of the 11 municipalities of RAM (WGS84 lon, lat)
 CONCELHO_CENTERS = {
     "Funchal": (-16.915, 32.660),
@@ -1028,6 +1131,7 @@ def main():
             "plurianual": pluri,
             "portarias": portarias,
             "history": history,
+            "phaseStatus": PHASED_PRESS_NOTES.get(code),
         })
 
     # Sanity assertions against verified counts for Projetos Comuns (579)
@@ -1057,6 +1161,8 @@ def main():
     )
 
     def classify_false_positive(p: dict) -> str | None:
+        if p["code"] in PRESS_VERIFIED_CONCLUDED:
+            return "inaugurado_imprensa"
         if p["code"] == "51982":
             # Hospital Central da Madeira: 2036/2040 horizon includes post-construction warranty;
             # construction execution in Portaria n.º 705/2026 ends in 2030.
@@ -1228,6 +1334,7 @@ def main():
                 "plurianual": pluri,
                 "portarias": portarias,
                 "history": history,
+                "phaseStatus": PHASED_PRESS_NOTES.get(code),
                 "rebrand": {
                     "predecessorCode": pred_code,
                     "predecessorTitle": spec["predecessorTitle"],
