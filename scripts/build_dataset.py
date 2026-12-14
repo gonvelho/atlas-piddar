@@ -1037,6 +1037,65 @@ def main():
     assert sum(1 for p in projects if p["isCritical"]) == 202, "Expected 202 critical comuns"
     assert sum(1 for p in projects if p["isDelayed"] or p["isZeroExec"]) == 481, "Expected 481 union comuns"
 
+    # Filter out false positives from Atlas flags (adiados / execução zero / críticos):
+    # 1. Projects already concluded or in residual closeout (taxaExecGlobal >= 95%)
+    # 2. Projects with full/near-full annual execution in 2026 (taxaExecucao2026 >= 95%)
+    # 3. Continuous-execution / permanent programs with active 2026 execution
+    cont_kws = (
+        "CONCESS", "MANUTEN", "CONSERVA", "EXPLORAÇ", "EXPLORAC",
+        "APOIO", "APOIAR", "SUBSÍDI", "SUBSIDI", "COMPLEMENTO", "BOLSA",
+        "GESTÃO", "GESTAO", "FUNCIONAMENTO", "OPERACIONALIDADE",
+        "PROMOÇ", "PROMOC", "DIVULGAÇ", "DIVULGAC", "FESTA", "COMEMORAÇ", "COMEMORAC",
+        "PREVENÇ", "PREVENC", "VIGILÂN", "VIGILAN", "FISCALIZA", "MONITORIZ",
+        "LABORATOR", "MICROLAB", "SERVIÇOS DE", "SISTEMA DE", "SISTEMAS DE", "PLATAFORMA",
+        "@GOVRAM", "REGIME DE MOBILIDADE", "CUIDADOS CONTINUADOS", "VIAGENS AÉREAS",
+        "INDEMNIZA", "SEGURO", "RESERVA ESTRAT", "LINHA CREDITO", "LINHA DE CRÉDITO",
+    )
+    capital_work_kws = (
+        "AMPLIAC", "AMPLIAÇ", "CONSTRUÇ", "CONSTRUC", "REABILITAÇ", "REABILITAC",
+        "REQUALIFICAÇ", "REQUALIFICAC", "RECONSTRUÇ", "RECONSTRUC",
+    )
+
+    def classify_false_positive(p: dict) -> str | None:
+        if not (p["isDelayed"] or p["isZeroExec"]):
+            return None
+        tg = p["history"]["taxaExecGlobal"]
+        t26 = p["taxaExecucao2026"]
+        if tg >= 95.0:
+            return "concluido_residual"
+        if t26 >= 95.0:
+            return "execucao_plena_2026"
+        if p["isDelayed"] and p["executado2026"] > 0:
+            if p["startYear"] <= 2015 and tg >= 25.0:
+                return "execucao_continuada_legado"
+            title_u = p["titulo"].upper()
+            if (
+                p["startYear"] <= 2021
+                and tg >= 35.0
+                and not any(k in title_u for k in capital_work_kws)
+                and any(k in title_u for k in cont_kws)
+            ):
+                return "execucao_continuada_programa"
+        return None
+
+    fp_counts = Counter()
+    for p in projects:
+        reason = classify_false_positive(p)
+        if reason:
+            fp_counts[reason] += 1
+            p["isFalsePositive"] = True
+            p["falsePositiveReason"] = reason
+            p["rawDelayYears"] = p["delayYears"]
+            p["delayYears"] = 0
+            p["isDelayed"] = False
+            p["isZeroExec"] = False
+            p["isCritical"] = False
+            p["severity"] = "normal"
+        else:
+            p["isFalsePositive"] = False
+            p["falsePositiveReason"] = None
+    print(f"False positives normalized ({sum(fp_counts.values())}): {dict(fp_counts)}")
+
     # Append documented rebranded / re-coded projects from "Novos Projetos 2027 (132)"
     if REBRANDED_PROJECTS:
         wb_new = openpyxl.load_workbook(EXCEL_EXEC, read_only=True, data_only=True)

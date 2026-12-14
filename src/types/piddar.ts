@@ -146,6 +146,9 @@ export interface PiddarProject {
   portarias: PortariaEntry[];
   history: ProjectHistory;
   rebrand?: ProjectRebrand | null;
+  isFalsePositive?: boolean;
+  falsePositiveReason?: string | null;
+  rawDelayYears?: number;
 }
 
 export interface DepartmentMeta {
