@@ -1164,18 +1164,29 @@ def main():
         if p["code"] in PRESS_VERIFIED_CONCLUDED:
             return "inaugurado_imprensa"
         if p["code"] == "51982":
-            # Hospital Central da Madeira: 2036/2040 horizon includes post-construction warranty;
-            # construction execution in Portaria n.º 705/2026 ends in 2030.
+            # Hospital Central da Madeira: PIDDAR 2021–2027 horizons (2035/2036/2040)
+            # include the 10-year post-construction warranty period; normalize to the
+            # actual construction execution horizon (2026 → 2030 in Portaria n.º 705/2026),
+            # preserving the +4 year delay (isDelayed = True).
+            warranty_map = {2035: 2025, 2036: 2026, 2040: 2030}
+            p["end2026"] = 2026
+            p["periodo2026"] = "2018–2026"
             p["end2027"] = 2030
             p["periodo2027"] = "2018–2030"
+            p["delayYears"] = 4
+            p["isDelayed"] = True
+            p["severity"] = "delayed"
             for pt in p["history"]["timeline"]:
-                if pt["year"] == 2027:
-                    pt["fim"] = 2030
-            p["history"]["fimProgression"] = [
-                2030 if y == 2040 else y for y in p["history"]["fimProgression"]
-            ]
+                if pt["fim"] in warranty_map:
+                    pt["fim"] = warranty_map[pt["fim"]]
+            prog = []
+            for y in p["history"]["fimProgression"]:
+                ny = warranty_map.get(y, y)
+                if not prog or prog[-1] != ny:
+                    prog.append(ny)
+            p["history"]["fimProgression"] = prog
             p["history"]["cumulativeDelay"] = max(0, 2030 - p["history"]["firstEndYear"])
-            return "garantia_pos_obra"
+            return None
         if not (p["isDelayed"] or p["isZeroExec"]):
             return None
         tg = p["history"]["taxaExecGlobal"]
