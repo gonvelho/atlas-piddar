@@ -2,7 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
 import { CalendarRange, Sparkles } from 'lucide-react';
 import type { GroupByMode, ObservatorySubMode, PiddarProject } from '../types/piddar';
-import { formatEurCompact, formatFundingSummary, FUNDING_META, SEVERITY_META, titleCasePt } from '../utils/format';
+import {
+  formatEurCompact,
+  formatFundingSummary,
+  formatSignedEurCompact,
+  FUNDING_META,
+  getBudgetOverrun,
+  SEVERITY_META,
+  titleCasePt,
+} from '../utils/format';
 
 interface ObservatoryViewProps {
   projects: PiddarProject[];
@@ -36,7 +44,7 @@ export function ObservatoryView({
 }: ObservatoryViewProps) {
   const [subMode, setSubMode] = useState<ObservatorySubMode>('constellation');
   const [groupBy, setGroupBy] = useState<GroupByMode>('dept');
-  const [timelineSort, setTimelineSort] = useState<'delay' | 'amount'>('delay');
+  const [timelineSort, setTimelineSort] = useState<'delay' | 'overrun'>('delay');
   const [hovered, setHovered] = useState<{ project: PiddarProject; x: number; y: number } | null>(null);
 
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -167,12 +175,13 @@ export function ObservatoryView({
       list.sort(
         (a, b) =>
           b.delayYears - a.delayYears ||
-          Math.max(b.porExecutar2026, b.programado2027) - Math.max(a.porExecutar2026, a.programado2027)
+          (getBudgetOverrun(b) ?? Number.NEGATIVE_INFINITY) - (getBudgetOverrun(a) ?? Number.NEGATIVE_INFINITY)
       );
     } else {
       list.sort(
         (a, b) =>
-          Math.max(b.porExecutar2026, b.programado2027) - Math.max(a.porExecutar2026, a.programado2027)
+          (getBudgetOverrun(b) ?? Number.NEGATIVE_INFINITY) - (getBudgetOverrun(a) ?? Number.NEGATIVE_INFINITY) ||
+          b.delayYears - a.delayYears
       );
     }
     return list.slice(0, 120);
@@ -226,10 +235,10 @@ export function ObservatoryView({
             <select
               className="select-dark"
               value={timelineSort}
-              onChange={(e) => setTimelineSort(e.target.value as 'delay' | 'amount')}
+              onChange={(e) => setTimelineSort(e.target.value as 'delay' | 'overrun')}
             >
-              <option value="delay">Maior Derrapagem Temporal (Anos)</option>
-              <option value="amount">Maior Montante Por Executar / 2027 (€)</option>
+              <option value="delay">Maior Atraso Temporal (Anos)</option>
+              <option value="overrun">Maior Derrapagem Orçamental (€)</option>
             </select>
           </div>
         )}
@@ -346,7 +355,7 @@ export function ObservatoryView({
                     textAlign: 'right',
                   }}
                 >
-                  Por Exec. / 27
+                  {timelineSort === 'overrun' ? 'Derrapagem €' : 'Por Exec. / 27'}
                 </div>
               </div>
             )}
@@ -378,8 +387,28 @@ export function ObservatoryView({
                       <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text-primary)', lineHeight: 1.3 }}>
                         {titleCasePt(p.titulo)}
                       </div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 600, color: '#fbbf24', whiteSpace: 'nowrap' }}>
-                        {formatEurCompact(Math.max(p.porExecutar2026, p.programado2027))}
+                      <span
+                        style={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                          color:
+                            timelineSort === 'overrun'
+                              ? (getBudgetOverrun(p) ?? 0) > 0
+                                ? '#fb7185'
+                                : (getBudgetOverrun(p) ?? 0) < 0
+                                  ? '#34d399'
+                                  : 'var(--text-muted)'
+                              : '#fbbf24',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {timelineSort === 'overrun'
+                          ? (() => {
+                              const ov = getBudgetOverrun(p);
+                              return ov !== null ? formatSignedEurCompact(ov) : 'N/D';
+                            })()
+                          : formatEurCompact(Math.max(p.porExecutar2026, p.programado2027))}
                       </span>
                     </div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-muted)' }}>
@@ -508,11 +537,23 @@ export function ObservatoryView({
                       fontFamily: 'var(--font-mono)',
                       fontSize: 11.5,
                       fontWeight: 600,
-                      color: '#fbbf24',
+                      color:
+                        timelineSort === 'overrun'
+                          ? (getBudgetOverrun(p) ?? 0) > 0
+                            ? '#fb7185'
+                            : (getBudgetOverrun(p) ?? 0) < 0
+                              ? '#34d399'
+                              : 'var(--text-muted)'
+                          : '#fbbf24',
                       textAlign: 'right',
                     }}
                   >
-                    {formatEurCompact(Math.max(p.porExecutar2026, p.programado2027))}
+                    {timelineSort === 'overrun'
+                      ? (() => {
+                          const ov = getBudgetOverrun(p);
+                          return ov !== null ? formatSignedEurCompact(ov) : 'N/D';
+                        })()
+                      : formatEurCompact(Math.max(p.porExecutar2026, p.programado2027))}
                   </div>
                 </div>
               );

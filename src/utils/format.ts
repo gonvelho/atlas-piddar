@@ -1,4 +1,4 @@
-import type { FundingSourceKey, ProjectFunding, SeverityTier } from '../types/piddar';
+import type { FundingSourceKey, PiddarProject, ProjectFunding, SeverityTier } from '../types/piddar';
 
 export function formatEurCompact(val: number): string {
   const abs = Math.abs(val);
@@ -13,6 +13,26 @@ export function formatEurCompact(val: number): string {
     return `${sign}${(abs / 1_000).toFixed(0)} mil €`;
   }
   return `${sign}${Math.round(abs).toLocaleString('pt-PT')} €`;
+}
+
+export function formatSignedEurCompact(val: number): string {
+  if (val > 0) return `+${formatEurCompact(val)}`;
+  return formatEurCompact(val);
+}
+
+export function getInitialTotalPiddar(p: PiddarProject): { year: number; total: number } | null {
+  const tl = p.history?.timeline;
+  if (!tl || tl.length === 0) return null;
+  const first = tl.find((pt) => pt.total !== null && pt.total > 0);
+  if (!first || first.total === null) return null;
+  return { year: first.year, total: first.total };
+}
+
+export function getBudgetOverrun(p: PiddarProject): number | null {
+  const init = getInitialTotalPiddar(p);
+  const current = p.history?.totalPiddar2027 || p.funding.totalPiddar.total;
+  if (!init || !current || current <= 0) return null;
+  return current - init.total;
 }
 
 export function formatEurFull(val: number): string {

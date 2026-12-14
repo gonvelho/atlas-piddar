@@ -3,7 +3,14 @@ import * as d3 from 'd3';
 import { ChevronDown, ChevronUp, Globe2, Info, Maximize2, Minus, Plus } from 'lucide-react';
 import madeiraGeoRaw from '../data/madeira_geo.json';
 import type { PiddarProject } from '../types/piddar';
-import { formatEurCompact, formatFundingSummary, SEVERITY_META, titleCasePt } from '../utils/format';
+import {
+  formatEurCompact,
+  formatFundingSummary,
+  formatSignedEurCompact,
+  getBudgetOverrun,
+  SEVERITY_META,
+  titleCasePt,
+} from '../utils/format';
 
 interface MadeiraAtlasMapProps {
   projects: PiddarProject[];
@@ -58,7 +65,7 @@ export function MadeiraAtlasMap({
   );
   const [legendOpenMobile, setLegendOpenMobile] = useState(false);
   const [dockScope, setDockScope] = useState<'all' | 'regional'>('all');
-  const [regionalSort, setRegionalSort] = useState<'amount' | 'delay'>('delay');
+  const [dockSort, setDockSort] = useState<'overrun' | 'delay'>('overrun');
 
   useEffect(() => {
     const el = containerRef.current;
@@ -227,17 +234,19 @@ export function MadeiraAtlasMap({
 
   const dockProjects = useMemo(() => {
     const list = dockScope === 'regional' ? projects.filter((p) => p.geo.scope === 'regional') : projects;
-    if (regionalSort === 'delay') {
+    if (dockSort === 'delay') {
       return [...list].sort(
         (a, b) =>
           b.delayYears - a.delayYears ||
-          Math.max(b.porExecutar2026, b.programado2027) - Math.max(a.porExecutar2026, a.programado2027)
+          (getBudgetOverrun(b) ?? Number.NEGATIVE_INFINITY) - (getBudgetOverrun(a) ?? Number.NEGATIVE_INFINITY)
       );
     }
     return [...list].sort(
-      (a, b) => Math.max(b.porExecutar2026, b.programado2027) - Math.max(a.porExecutar2026, a.programado2027)
+      (a, b) =>
+        (getBudgetOverrun(b) ?? Number.NEGATIVE_INFINITY) - (getBudgetOverrun(a) ?? Number.NEGATIVE_INFINITY) ||
+        b.delayYears - a.delayYears
     );
-  }, [projects, dockScope, regionalSort]);
+  }, [projects, dockScope, dockSort]);
 
   // Graticule lines for editorial cartographic texture
   const graticulePath = useMemo(() => {
@@ -580,10 +589,10 @@ export function MadeiraAtlasMap({
                   style={{ padding: '2px 7px', fontSize: 10 }}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setRegionalSort((s) => (s === 'amount' ? 'delay' : 'amount'));
+                    setDockSort((s) => (s === 'overrun' ? 'delay' : 'overrun'));
                   }}
                 >
-                  {regionalSort === 'amount' ? 'Ordenar: €' : 'Ordenar: Atraso'}
+                  {dockSort === 'overrun' ? 'Ordenar: Derrapagem' : 'Ordenar: Atraso'}
                 </button>
               </>
             )}
@@ -624,8 +633,32 @@ export function MadeiraAtlasMap({
                       {p.hasReprogramacao && <span style={{ color: '#38bdf8' }}>Portaria</span>}
                     </div>
                   </div>
-                  <span className="dock-item-amount">
-                    {formatEurCompact(Math.max(p.porExecutar2026, p.programado2027))}
+                  <span
+                    className="dock-item-amount"
+                    style={
+                      dockSort === 'overrun'
+                        ? {
+                            color:
+                              (getBudgetOverrun(p) ?? 0) > 0
+                                ? '#fb7185'
+                                : (getBudgetOverrun(p) ?? 0) < 0
+                                  ? '#34d399'
+                                  : 'var(--text-muted)',
+                          }
+                        : undefined
+                    }
+                    title={
+                      dockSort === 'overrun'
+                        ? 'Derrapagem orçamental (Total PIDDAR 2027 − Total Inicial)'
+                        : 'Montante por executar 2026 / programado 2027'
+                    }
+                  >
+                    {dockSort === 'overrun'
+                      ? (() => {
+                          const ov = getBudgetOverrun(p);
+                          return ov !== null ? formatSignedEurCompact(ov) : 'N/D';
+                        })()
+                      : formatEurCompact(Math.max(p.porExecutar2026, p.programado2027))}
                   </span>
                 </button>
               );

@@ -5,7 +5,10 @@ import {
   formatEurCompact,
   formatEurFull,
   formatPct,
+  formatSignedEurCompact,
   FUNDING_META,
+  getBudgetOverrun,
+  getInitialTotalPiddar,
   SEVERITY_META,
   titleCasePt,
 } from '../utils/format';
@@ -470,6 +473,33 @@ export function ProjectXRayDrawer({ project, onClose }: ProjectXRayDrawerProps) 
                       {formatEurFull(Math.max(0, hist.totalPiddar2027 - hist.execAcumulada))}
                     </div>
                   </div>
+                  {(() => {
+                    const initTot = getInitialTotalPiddar(project);
+                    const overrun = getBudgetOverrun(project);
+                    if (!initTot || overrun === null) return null;
+                    return (
+                      <>
+                        <div>
+                          <div className="meta-label">Total Inicial ({initTot.year})</div>
+                          <div className="meta-val" style={{ fontFamily: 'var(--font-mono)' }}>
+                            {formatEurFull(initTot.total)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="meta-label">Derrapagem Orçamental</div>
+                          <div
+                            className="meta-val"
+                            style={{
+                              fontFamily: 'var(--font-mono)',
+                              color: overrun > 0 ? '#fb7185' : overrun < 0 ? '#34d399' : 'var(--text-secondary)',
+                            }}
+                          >
+                            {formatSignedEurCompact(overrun)}
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </section>
             );
