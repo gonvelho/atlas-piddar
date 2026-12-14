@@ -1057,6 +1057,19 @@ def main():
     )
 
     def classify_false_positive(p: dict) -> str | None:
+        if p["code"] == "51982":
+            # Hospital Central da Madeira: 2036/2040 horizon includes post-construction warranty;
+            # construction execution in Portaria n.º 705/2026 ends in 2030.
+            p["end2027"] = 2030
+            p["periodo2027"] = "2018–2030"
+            for pt in p["history"]["timeline"]:
+                if pt["year"] == 2027:
+                    pt["fim"] = 2030
+            p["history"]["fimProgression"] = [
+                2030 if y == 2040 else y for y in p["history"]["fimProgression"]
+            ]
+            p["history"]["cumulativeDelay"] = max(0, 2030 - p["history"]["firstEndYear"])
+            return "garantia_pos_obra"
         if not (p["isDelayed"] or p["isZeroExec"]):
             return None
         tg = p["history"]["taxaExecGlobal"]
