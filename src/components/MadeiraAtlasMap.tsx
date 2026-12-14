@@ -57,7 +57,7 @@ export function MadeiraAtlasMap({
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
   const [legendOpenMobile, setLegendOpenMobile] = useState(false);
-  const [regionalSort, setRegionalSort] = useState<'amount' | 'delay'>('amount');
+  const [regionalSort, setRegionalSort] = useState<'amount' | 'delay'>('delay');
 
   useEffect(() => {
     const el = containerRef.current;
