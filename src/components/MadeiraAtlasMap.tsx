@@ -57,6 +57,7 @@ export function MadeiraAtlasMap({
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
   const [legendOpenMobile, setLegendOpenMobile] = useState(false);
+  const [dockScope, setDockScope] = useState<'all' | 'regional'>('all');
   const [regionalSort, setRegionalSort] = useState<'amount' | 'delay'>('delay');
 
   useEffect(() => {
@@ -224,8 +225,8 @@ export function MadeiraAtlasMap({
     [projects]
   );
 
-  const regionalProjects = useMemo(() => {
-    const list = projects.filter((p) => p.geo.scope === 'regional');
+  const dockProjects = useMemo(() => {
+    const list = dockScope === 'regional' ? projects.filter((p) => p.geo.scope === 'regional') : projects;
     if (regionalSort === 'delay') {
       return [...list].sort(
         (a, b) =>
@@ -236,7 +237,7 @@ export function MadeiraAtlasMap({
     return [...list].sort(
       (a, b) => Math.max(b.porExecutar2026, b.programado2027) - Math.max(a.porExecutar2026, a.programado2027)
     );
-  }, [projects, regionalSort]);
+  }, [projects, dockScope, regionalSort]);
 
   // Graticule lines for editorial cartographic texture
   const graticulePath = useMemo(() => {
@@ -544,27 +545,47 @@ export function MadeiraAtlasMap({
         )}
       </div>
 
-      {/* Regional Scope Dock (Bottom-Left) */}
+      {/* Projects Dock (Bottom-Left) */}
       <aside className={`floating-panel regional-dock ${dockCollapsed ? 'collapsed' : ''}`}>
         <div className="dock-header" onClick={() => setDockCollapsed((c) => !c)}>
           <div className="dock-title-wrap">
             <Globe2 size={15} color="#fbbf24" />
-            <span className="dock-title">Âmbito Regional (RAM)</span>
-            <span className="dock-badge">{regionalProjects.length}</span>
+            <span className="dock-title">
+              {dockScope === 'regional'
+                ? 'Âmbito Regional (RAM)'
+                : selectedConcelho !== 'ALL'
+                  ? selectedConcelho
+                  : 'Todos os Concelhos'}
+            </span>
+            <span className="dock-badge">{dockProjects.length}</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             {!dockCollapsed && (
-              <button
-                type="button"
-                className="reset-btn"
-                style={{ padding: '2px 7px', fontSize: 10 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setRegionalSort((s) => (s === 'amount' ? 'delay' : 'amount'));
-                }}
-              >
-                {regionalSort === 'amount' ? 'Ordenar: €' : 'Ordenar: Atraso'}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="reset-btn"
+                  style={{ padding: '2px 7px', fontSize: 10 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDockScope((s) => (s === 'all' ? 'regional' : 'all'));
+                  }}
+                  title="Alternar entre Todos os Concelhos e apenas Âmbito Regional (RAM)"
+                >
+                  {dockScope === 'all' ? 'Só RAM' : 'Todos'}
+                </button>
+                <button
+                  type="button"
+                  className="reset-btn"
+                  style={{ padding: '2px 7px', fontSize: 10 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRegionalSort((s) => (s === 'amount' ? 'delay' : 'amount'));
+                  }}
+                >
+                  {regionalSort === 'amount' ? 'Ordenar: €' : 'Ordenar: Atraso'}
+                </button>
+              </>
             )}
             {dockCollapsed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </div>
@@ -572,7 +593,7 @@ export function MadeiraAtlasMap({
 
         {!dockCollapsed && (
           <div className="dock-list">
-            {regionalProjects.slice(0, 60).map((p) => {
+            {dockProjects.slice(0, 60).map((p) => {
               const sev = SEVERITY_META[p.severity];
               const isSel = selectedProject?.code === p.code;
               return (
@@ -595,6 +616,9 @@ export function MadeiraAtlasMap({
                         }}
                       />
                       <span>{p.deptShort}</span>
+                      {dockScope === 'all' && p.geo.scope === 'local' && (
+                        <span style={{ color: '#94a3b8' }}>{p.geo.concelho}</span>
+                      )}
                       {p.delayYears > 0 && <span style={{ color: sev.color }}>+{p.delayYears}a</span>}
                       {p.isZeroExec && <span style={{ color: '#fb7185' }}>0 €</span>}
                       {p.hasReprogramacao && <span style={{ color: '#38bdf8' }}>Portaria</span>}
@@ -606,14 +630,14 @@ export function MadeiraAtlasMap({
                 </button>
               );
             })}
-            {regionalProjects.length > 60 && (
+            {dockProjects.length > 60 && (
               <div style={{ padding: '8px 10px', fontSize: 11, color: 'var(--text-muted)', textAlign: 'center' }}>
-                A mostrar os top 60 de {regionalProjects.length} projetos regionais. Use a vista <strong>Observatório (100%)</strong> para explorar todos.
+                A mostrar os top 60 de {dockProjects.length} projetos{dockScope === 'regional' ? ' regionais' : ''}. Use a vista <strong>Observatório (100%)</strong> para explorar todos.
               </div>
             )}
-            {regionalProjects.length === 0 && (
+            {dockProjects.length === 0 && (
               <div style={{ padding: '14px 10px', fontSize: 12, color: 'var(--text-muted)', textAlign: 'center' }}>
-                Sem projetos de âmbito regional neste filtro.
+                Sem projetos {dockScope === 'regional' ? 'de âmbito regional ' : ''}neste filtro.
               </div>
             )}
           </div>
