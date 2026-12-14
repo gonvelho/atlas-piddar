@@ -1092,9 +1092,10 @@ def main():
         return None
 
     fp_counts = Counter()
+    kept_projects = []
     for p in projects:
         reason = classify_false_positive(p)
-        if reason:
+        if reason == "garantia_pos_obra":
             fp_counts[reason] += 1
             p["isFalsePositive"] = True
             p["falsePositiveReason"] = reason
@@ -1104,10 +1105,15 @@ def main():
             p["isZeroExec"] = False
             p["isCritical"] = False
             p["severity"] = "normal"
+            kept_projects.append(p)
+        elif reason or (not p.get("rebrand") and p["history"]["taxaExecGlobal"] >= 95.0):
+            fp_counts[reason or "concluido_residual"] += 1
         else:
             p["isFalsePositive"] = False
             p["falsePositiveReason"] = None
-    print(f"False positives normalized ({sum(fp_counts.values())}): {dict(fp_counts)}")
+            kept_projects.append(p)
+    projects = kept_projects
+    print(f"False positives removed/normalized ({sum(fp_counts.values())}): {dict(fp_counts)} | Remaining: {len(projects)}")
 
     # Append documented rebranded / re-coded projects from "Novos Projetos 2027 (132)"
     if REBRANDED_PROJECTS:
