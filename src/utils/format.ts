@@ -29,8 +29,13 @@ export function getInitialTotalPiddar(p: PiddarProject): { year: number; total: 
 }
 
 export function getBudgetOverrun(p: PiddarProject): number | null {
+  const hist = p.history;
+  if (!hist) return null;
+  // Only count as budget overrun if the project has been in PIDDAR for >= 3 budgets
+  // or already has prior execution (avoids newly created projects jumping from seed to full tender).
+  if (hist.yearsInPiddar < 3 && hist.execAcumulada <= 0) return null;
   const init = getInitialTotalPiddar(p);
-  const current = p.history?.totalPiddar2027 || p.funding.totalPiddar.total;
+  const current = hist.totalPiddar2027 || p.funding.totalPiddar.total;
   if (!init || !current || current <= 0) return null;
   return current - init.total;
 }
