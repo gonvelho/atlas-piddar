@@ -465,6 +465,7 @@ CONCELHO_CENTERS = {
 # Ordered from most specific to general
 LOCATION_RULES = [
     # Porto Santo
+    (r"\bribeiro cochino\b|\ber\s*120\b", "Porto Santo", -16.365, 33.047),
     (r"\bpico castelo\b", "Porto Santo", -16.334, 33.081),
     (r"\bporto santo\b", "Porto Santo", -16.340, 33.062),
     (r"\bvila baleira\b", "Porto Santo", -16.334, 33.060),
